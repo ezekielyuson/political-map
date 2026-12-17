@@ -309,6 +309,36 @@ def ingest_elections_cmd(
     typer.echo(json.dumps(result, sort_keys=True))
 
 
+@ingest_app.command("campaigns")
+def ingest_campaigns_cmd(
+    cycle: Annotated[
+        int, typer.Option("--cycle", help="Even year ending the two-year cycle, e.g. 2024.")
+    ],
+    cache_dir: Annotated[
+        Path, typer.Option("--cache", help="Where the downloaded FEC files are kept.")
+    ] = Path("data/fec_bulk"),
+    legislators_cache_dir: Annotated[
+        Path,
+        typer.Option(
+            "--legislators-cache", help="Directory for the cached congress-legislators YAML."
+        ),
+    ] = Path("data/ref"),
+    path: PathOpt = DEFAULT_DB_PATH,
+) -> None:
+    """Load what every federal candidate raised and spent in a cycle, and
+    what outside groups spent for or against them. FEC bulk files, no API key."""
+    from pge.sources.campaigns import ingest as campaigns_ingest
+    from pge.sources.congress.resolve import load_index
+
+    init_db(path)  # adds the campaign tables to databases created before them
+    index = load_index(legislators_cache_dir, include_historical=True)
+    with GraphDB.open(path) as db:
+        result = campaigns_ingest.ingest_cycle(
+            db, cycle, dict(index.fec_to_bioguide), cache_dir
+        )
+    typer.echo(json.dumps(result, sort_keys=True))
+
+
 @ingest_app.command("lda")
 def ingest_lda(
     year: Annotated[

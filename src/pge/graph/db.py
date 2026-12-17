@@ -20,7 +20,7 @@ DEFAULT_DB_PATH = Path("data/pge.db")
 
 # Bumped whenever the schema changes; ``init_db`` writes this into ``meta``
 # so we can detect mismatches before they corrupt anything.
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 _SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -159,6 +159,48 @@ CREATE TABLE IF NOT EXISTS state_results (
     rep_candidate  TEXT,
     source_url     TEXT NOT NULL,
     PRIMARY KEY (office, year, state)
+) WITHOUT ROWID;
+
+-- Campaign finance by candidate and two-year cycle (see
+-- pge.sources.campaigns). Money is in cents.
+CREATE TABLE IF NOT EXISTS campaigns (
+    cand_id           TEXT NOT NULL,       -- FEC candidate id
+    cycle             INTEGER NOT NULL,    -- even year ending the cycle
+    name              TEXT NOT NULL,
+    office            TEXT NOT NULL,       -- H | S
+    state             TEXT NOT NULL,       -- USPS code
+    district          TEXT,
+    party             TEXT,
+    status            TEXT,                -- incumbent | challenger | open
+    receipts          INTEGER NOT NULL,
+    disbursements     INTEGER NOT NULL,
+    cash_on_hand      INTEGER NOT NULL,
+    debt              INTEGER NOT NULL,
+    small_individual  INTEGER NOT NULL,    -- gifts of $200 or less
+    large_individual  INTEGER NOT NULL,    -- itemized gifts over $200
+    pac               INTEGER NOT NULL,
+    party_committee   INTEGER NOT NULL,
+    self_funded       INTEGER NOT NULL,    -- candidate's own money and loans
+    coverage_end      TEXT,
+    politician_id     TEXT,                -- node id when the candidate is a member
+    source_url        TEXT NOT NULL,
+    PRIMARY KEY (cand_id, cycle)
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS idx_campaigns_race ON campaigns(cycle, state, office, district);
+CREATE INDEX IF NOT EXISTS idx_campaigns_politician ON campaigns(politician_id);
+
+-- Independent expenditures: what each outside group spent to support or
+-- oppose a candidate.
+CREATE TABLE IF NOT EXISTS outside_spending (
+    cand_id       TEXT NOT NULL,
+    cycle         INTEGER NOT NULL,
+    spender_id    TEXT NOT NULL,           -- FEC committee id
+    spender_name  TEXT NOT NULL,
+    support       INTEGER NOT NULL,
+    oppose        INTEGER NOT NULL,
+    source_url    TEXT NOT NULL,
+    PRIMARY KEY (cand_id, cycle, spender_id)
 ) WITHOUT ROWID;
 """
 

@@ -1,0 +1,8 @@
+cand_id,cand_name,spe_id,spe_nam,ele_type,can_office_state,can_office_dis,can_office,cand_pty_aff,exp_amo,exp_date,agg_amo,sup_opp,pur,pay,file_num,amndt_ind,tran_id,image_num,receipt_dat,fec_election_yr,prev_file_num,dissem_dt
+"H0AZ01001","Doe, Jane","C001","Friends PAC","G","AZ","01","H","DEM","100","","100","S","ads","x","10","N","T1","1","","2024","",""
+"H0AZ01001","Doe, Jane","C001","Friends PAC","G","AZ","01","H","DEM","150","","150","S","ads","x","12","A1","T1","1","","2024","10",""
+"H0AZ01001","Doe, Jane","C002","Foes PAC","G","AZ","01","H","DEM","75.25","","75.25","O","mail","x","11","N","T9","1","","2024","",""
+"H0AZ01001","Doe, Jane","C002","Foes PAC","G","AZ","01","H","DEM","20","","95.25","O","mail","x","11","N","T10","1","","2024","",""
+"H0AZ01009","Nobody, Ned","C666","Prank Filer","G","AZ","01","H","IND","9000000000","","9000000000","O","jokes","x","13","N","T1","1","","2024","",""
+"P00000001","Prez, Pat","C003","Big PAC","G","","00","P","DEM","5000","","5000","S","tv","x","14","N","T2","1","","2024","",""
+"","","C003","Big PAC","G","","00","","","5","","5","S","tv","x","14","N","T3","1","","2024","",""

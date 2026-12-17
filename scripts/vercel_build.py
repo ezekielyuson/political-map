@@ -53,6 +53,11 @@ def main() -> int:
 
     steps = {
         "donations": lambda: pge("ingest", "fec", "--entity", "bulk-pas2", "--cycle", str(cycle)),
+        # The last finished cycle and the one under way.
+        "campaigns": lambda: all(
+            pge("ingest", "campaigns", "--cycle", str(c), "--legislators-cache", ref)
+            for c in (cycle, cycle + 2)
+        ),
         "votes": lambda: all(
             pge("ingest", "votes", "--year", str(y), "--legislators-cache", ref, "--cache", votes)
             for y in range(first_year, this_year + 1)

@@ -47,6 +47,11 @@ uv run pge ingest votes --year 2026
 # 4c. governors, state legislators and mayors (no API key; Open States, CC0)
 uv run pge ingest officials
 
+# 4e. campaign finance: what House and Senate candidates raised and spent,
+#     and outside spending for and against them (no API key; FEC bulk files)
+uv run pge ingest campaigns --cycle 2024
+uv run pge ingest campaigns --cycle 2026
+
 # 4d. presidential results by state since 1976 (no API key; MIT Election Lab, CC0)
 uv run pge ingest elections
 

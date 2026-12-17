@@ -1,0 +1,6 @@
+Link_Image,Cand_Name,Cand_Id,Cand_Office,Cand_Office_St,Cand_Office_Dist,Cand_Party_Affiliation,Cand_Incumbent_Challenger_Open_Seat,Total_Receipt,Total_Disbursement,Cash_On_Hand_COP,Debt_Owed_By_Committee,Coverage_End_Date,Individual_Itemized_Contribution,Individual_Unitemized_Contribution,Individual_Contribution,Other_Committee_Contribution,Party_Committee_Contribution,Cand_Contribution,Cand_Loan
+"x","DOE, JANE Q, JR","H0AZ01001","H","AZ","01","DEM","INCUMBENT","1000.50","900","100.50","0","12/31/2024","400","300","700","200","50","0","0"
+"x","ROE, RICHARD","H0AZ01002","H","AZ","01","REP","CHALLENGER","5000","4000","1000","250","09/30/2024","1000","500","1500","0","0","2000","1000"
+"x","SMITH-JONES, ANN","S0AZ00003","S","AZ","00","DFL","OPEN","300","0","300","0","12/31/2024","300","0","300","0","0","0","0"
+"x","PREZ, PAT","P00000001","P","","00","DEM","OPEN","999999","999999","0","0","12/31/2024","0","0","0","0","0","0","0"
+"x","NOBODY, NED","H0AZ01009","H","AZ","01","IND","CHALLENGER","0","0","0","0","","0","0","0","0","0","0","0"

@@ -30,6 +30,7 @@ from typing import Annotated, Any
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
+from pge.api import campaigns
 from pge.graph.db import DEFAULT_DB_PATH, GraphDB
 from pge.graph.queries import (
     NodeView,
@@ -108,6 +109,11 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                 "bills": "/bills",
                 "presidential_results": "/elections/president",
                 "politician_votes": "/politicians/{id}/votes",
+                "campaigns": "/campaigns?cycle=&state=&office=&sort=",
+                "campaigns_overview": "/campaigns/overview?cycle=",
+                "campaign": "/campaigns/{cand_id}",
+                "state_campaigns": "/states/{code}/campaigns",
+                "politician_campaigns": "/politicians/{id}/campaigns",
             },
         }
 
@@ -830,6 +836,8 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                 db, a, b, evidence_types=evidence_type, directed=directed
             )
         }
+
+    campaigns.register(application, get_db)
 
     return application
 
