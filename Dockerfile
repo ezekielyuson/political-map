@@ -25,6 +25,7 @@ RUN uv sync --frozen --no-install-project --no-dev
 
 # 2. source + project install.
 COPY src ./src
+COPY seeds ./seeds
 RUN uv sync --frozen --no-dev
 
 # 3. bake the seed DB. Needs network for two downloads (both unauthenticated):
