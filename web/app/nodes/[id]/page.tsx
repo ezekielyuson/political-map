@@ -1,3 +1,9 @@
+import {
+  CampaignSummary,
+  OutsideBar,
+  cycleLabel,
+  seatLabel,
+} from "@/components/campaign-bits";
 import { notFound } from "next/navigation";
 import { NodeCard } from "@/components/node-card";
 import { EdgeList } from "@/components/edge-list";
@@ -6,6 +12,7 @@ import { PositionBadge, formatDate } from "@/components/vote-bits";
 import {
   getNeighbors,
   getNode,
+  getPoliticianCampaigns,
   getPoliticianVotes,
   indexSubgraph,
 } from "@/lib/api";
@@ -36,12 +43,51 @@ export default async function NodePage({ params }: PageProps) {
           limit: 20,
         }).catch(() => null)
       : null;
+  const campaigns =
+    node.kind === "Politician"
+      ? await getPoliticianCampaigns(node.id)
+          .then((res) => res.campaigns)
+          .catch(() => [])
+      : [];
   const cast = (record?.positions.yea ?? 0) + (record?.positions.nay ?? 0);
   const missed = record?.positions.not_voting ?? 0;
 
   return (
     <div className="space-y-8">
       <NodeCard node={node} />
+
+      {campaigns.length > 0 && (
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-xl font-semibold text-ink mb-1">Campaign money</h2>
+            <p className="text-sm text-muted">
+              What this member&apos;s campaign raised and where it came from, as reported to
+              the FEC.{" "}
+              <Link href={`/campaigns/${campaigns[0].cand_id}`}>
+                Outside spending and opponents →
+              </Link>
+            </p>
+          </div>
+          {campaigns.map((c) => (
+            <div
+              key={`${c.cand_id}-${c.cycle}`}
+              className="space-y-3 rounded-lg border border-slate-200 bg-white p-5"
+            >
+              <h3 className="font-medium text-ink">
+                {cycleLabel(c.cycle)} cycle
+                <span className="ml-2 text-sm font-normal text-muted">{seatLabel(c)}</span>
+              </h3>
+              <CampaignSummary c={c} />
+              {c.outside_support + c.outside_oppose > 0 && (
+                <div className="border-t border-slate-200 pt-3">
+                  <div className="mb-1 text-sm text-ink">Outside groups</div>
+                  <OutsideBar support={c.outside_support} oppose={c.outside_oppose} />
+                </div>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
 
       {record && record.votes.length > 0 && (
         <section>

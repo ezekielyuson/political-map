@@ -6,6 +6,11 @@
 // `pge serve`; `next dev` defaults to localhost.
 
 import type {
+  CampaignCycle,
+  CampaignDetailResponse,
+  CampaignListResponse,
+  CampaignOverviewResponse,
+  StateCampaignsResponse,
   BillsResponse,
   PoliticianVotesResponse,
   PresidentialResponse,
@@ -230,6 +235,50 @@ export async function getStateOfficials(
 
 export async function getPresidentialResults(): Promise<PresidentialResponse> {
   return jsonFetch<PresidentialResponse>("/elections/president");
+}
+
+export async function getCampaigns(opts: {
+  cycle?: number;
+  state?: string;
+  office?: string;
+  q?: string;
+  sort?: string;
+  limit?: number;
+  offset?: number;
+} = {}): Promise<CampaignListResponse> {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(opts)) {
+    if (v !== undefined && v !== "") params.set(k, String(v));
+  }
+  return jsonFetch<CampaignListResponse>(`/campaigns?${params.toString()}`);
+}
+
+export async function getCampaignOverview(cycle?: number): Promise<CampaignOverviewResponse> {
+  return jsonFetch<CampaignOverviewResponse>(
+    `/campaigns/overview${cycle ? `?cycle=${cycle}` : ""}`,
+  );
+}
+
+export async function getCampaign(candId: string): Promise<CampaignDetailResponse | null> {
+  return orNull<CampaignDetailResponse>(`/campaigns/${encodeURIComponent(candId)}`);
+}
+
+export async function getStateCampaigns(
+  code: string,
+  opts: { cycle?: number; limit?: number } = {},
+): Promise<StateCampaignsResponse> {
+  const params = new URLSearchParams();
+  if (opts.cycle) params.set("cycle", String(opts.cycle));
+  if (opts.limit) params.set("limit", String(opts.limit));
+  return jsonFetch<StateCampaignsResponse>(
+    `/states/${encodeURIComponent(code)}/campaigns?${params.toString()}`,
+  );
+}
+
+export async function getPoliticianCampaigns(id: string): Promise<{ campaigns: CampaignCycle[] }> {
+  return jsonFetch<{ campaigns: CampaignCycle[] }>(
+    `/politicians/${encodeURIComponent(id)}/campaigns`,
+  );
 }
 
 export { ApiError };

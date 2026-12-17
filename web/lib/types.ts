@@ -303,3 +303,98 @@ export interface PresidentialResponse {
   states: Record<string, PresidentialResult[]>;
   source_url: string | null;
 }
+
+// Campaign finance. All money is in cents.
+export interface Campaign {
+  cand_id: string;
+  cycle: number;
+  name: string;
+  office: "H" | "S";
+  state: string;
+  district: string | null;
+  party: string | null;
+  status: "incumbent" | "challenger" | "open" | null;
+  receipts: number;
+  disbursements: number;
+  cash_on_hand: number;
+  debt: number;
+  small_individual: number;
+  large_individual: number;
+  pac: number;
+  party_committee: number;
+  self_funded: number;
+  other: number;
+  coverage_end: string | null;
+  politician_id: string | null;
+  source_url: string;
+  outside_support: number;
+  outside_oppose: number;
+}
+
+export interface OutsideSpender {
+  spender_id: string;
+  spender_name: string;
+  support: number;
+  oppose: number;
+  candidates?: number;
+}
+
+export interface CampaignListResponse {
+  cycles: number[];
+  cycle: number | null;
+  total: number;
+  limit?: number;
+  offset?: number;
+  campaigns: Campaign[];
+}
+
+export interface CampaignOverviewResponse {
+  cycles: number[];
+  cycle: number | null;
+  totals?: {
+    candidates: number;
+    receipts: number;
+    disbursements: number;
+    small_individual: number;
+    large_individual: number;
+    pac: number;
+    party_committee: number;
+    self_funded: number;
+    other: number;
+    outside_support: number;
+    outside_oppose: number;
+    coverage_end: string | null;
+  };
+  contests?: {
+    state: string;
+    office: "H" | "S";
+    district: string | null;
+    candidates: number;
+    receipts: number;
+    outside: number;
+  }[];
+  spenders?: OutsideSpender[];
+  states?: { state: string; receipts: number; outside: number }[];
+  source_url?: string | null;
+}
+
+export interface CampaignCycle extends Campaign {
+  spenders: OutsideSpender[];
+  opponents?: Campaign[];
+}
+
+export interface CampaignDetailResponse {
+  cand_id: string;
+  name: string;
+  cycles: CampaignCycle[];
+}
+
+export interface StateCampaignsResponse {
+  cycles: number[];
+  cycle: number | null;
+  state?: string;
+  total: number;
+  receipts?: number;
+  outside?: number;
+  campaigns: Campaign[];
+}

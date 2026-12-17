@@ -90,10 +90,17 @@ def display_name(raw: str) -> str:
     suffix = [w for w in rest if w.upper() in _SUFFIXES]
     given = [w for w in rest if w.upper() not in _SUFFIXES | _TITLES]
 
+    def cap(part: str) -> str:
+        lead = len(part) - len(part.lstrip("'\"("))  # a quoted nickname
+        part = part[:lead] + part[lead : lead + 1].upper() + part[lead + 1 :].lower()
+        if part.startswith("Mc") and len(part) > 3:
+            part = "Mc" + part[2].upper() + part[3:]
+        return part
+
     def case(word: str) -> str:
         if word.upper() in {"II", "III", "IV"}:
             return word.upper()
-        return "-".join(p[:1].upper() + p[1:].lower() for p in word.split("-"))
+        return "-".join(cap(p) for p in word.split("-"))
 
     words = [case(w) for w in given] + [case(w) for w in last.split()]
     name = " ".join(words)
@@ -186,6 +193,54 @@ def parse_expenditures(path: Path, cycle: int) -> list[OutsideSpender]:
     ]
 
 
+def merge_shared_committees(
+    campaigns: list[Campaign],
+    spenders: list[OutsideSpender],
+    fec_to_bioguide: dict[str, str],
+) -> tuple[list[Campaign], list[OutsideSpender]]:
+    """Fold duplicate candidate ids into one campaign.
+
+    The FEC sometimes issues one person two candidate ids that report the
+    same committee, so the same money appears twice. Rows for the same seat
+    with identical totals of $10,000 or more are treated as one campaign: the id with the most
+    outside spending recorded against it is kept (a sitting member's id
+    wins ties) and spending aimed at the other ids is moved onto it.
+    """
+    outside: dict[str, int] = defaultdict(int)
+    for s in spenders:
+        outside[s.cand_id] += s.support + s.oppose
+
+    groups: dict[tuple, list[Campaign]] = defaultdict(list)
+    for c in campaigns:
+        groups[
+            (c.office, c.state, c.district, c.receipts, c.disbursements, c.cash_on_hand)
+        ].append(c)
+
+    kept: list[Campaign] = []
+    alias: dict[str, str] = {}
+    for key, group in groups.items():
+        # Tiny campaigns can match by coincidence (two people who each
+        # raised and spent exactly $5,000), so only larger ones are merged.
+        if len(group) == 1 or key[3] < 1_000_000:
+            kept.extend(group)
+            continue
+        keeper = max(group, key=lambda c: (outside[c.cand_id], c.cand_id in fec_to_bioguide))
+        kept.append(keeper)
+        alias.update({c.cand_id: keeper.cand_id for c in group if c is not keeper})
+    if not alias:
+        return campaigns, spenders
+
+    merged: dict[tuple[str, str], OutsideSpender] = {}
+    for s in spenders:
+        cand = alias.get(s.cand_id, s.cand_id)
+        slot = merged.setdefault(
+            (cand, s.spender_id), OutsideSpender(cand, s.cycle, s.spender_id, s.spender_name, 0, 0)
+        )
+        slot.support += s.support
+        slot.oppose += s.oppose
+    return kept, list(merged.values())
+
+
 def write(
     db: GraphDB,
     cycle: int,
@@ -194,7 +249,11 @@ def write(
     fec_to_bioguide: dict[str, str],
 ) -> dict[str, int]:
     """Replace everything stored for ``cycle``."""
-    known = {r[0] for r in db.conn.execute("SELECT id FROM nodes WHERE kind = 'Politician'")}
+    campaigns, spenders = merge_shared_committees(campaigns, spenders, fec_to_bioguide)
+    known = {
+        r[0]: r[1]
+        for r in db.conn.execute("SELECT id, name FROM nodes WHERE kind = 'Politician'")
+    }
     db.conn.execute("DELETE FROM campaigns WHERE cycle = ?", (cycle,))
     db.conn.execute("DELETE FROM outside_spending WHERE cycle = ?", (cycle,))
 
@@ -204,9 +263,12 @@ def write(
         bioguide = fec_to_bioguide.get(c.cand_id)
         politician = f"pol:{bioguide}" if bioguide and f"pol:{bioguide}" in known else None
         linked += politician is not None
+        # A sitting member goes by the name used everywhere else on the site,
+        # not the legal name on the filing ("Rafael Edward Ted Cruz").
+        name = known[politician] if politician else c.name
         rows.append(
             (
-                c.cand_id, c.cycle, c.name, c.office, c.state, c.district, c.party, c.status,
+                c.cand_id, c.cycle, name, c.office, c.state, c.district, c.party, c.status,
                 c.receipts, c.disbursements, c.cash_on_hand, c.debt, c.small_individual,
                 c.large_individual, c.pac, c.party_committee, c.self_funded, c.coverage_end,
                 politician, summary_url(cycle),

@@ -18,11 +18,11 @@ export default function RootLayout({
     <html lang="en">
       <body className="min-h-screen flex flex-col font-sans antialiased">
         <header className="border-b border-slate-200 bg-white">
-          <div className="max-w-5xl mx-auto px-6 py-4 flex items-baseline gap-6">
+          <div className="max-w-5xl mx-auto px-6 py-4 flex flex-wrap items-baseline gap-x-6 gap-y-2">
             <Link href="/" className="font-semibold text-ink no-underline">
               Political Graph Engine
             </Link>
-            <nav className="flex gap-4 text-sm text-muted">
+            <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
               <Link href="/" className="hover:text-ink no-underline">
                 Search
               </Link>
@@ -34,6 +34,9 @@ export default function RootLayout({
               </Link>
               <Link href="/bills" className="hover:text-ink no-underline">
                 Bills
+              </Link>
+              <Link href="/campaigns" className="hover:text-ink no-underline">
+                Money
               </Link>
               <Link href="/paths" className="hover:text-ink no-underline">
                 Paths

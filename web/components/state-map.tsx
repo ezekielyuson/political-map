@@ -1,10 +1,20 @@
 "use client";
 
+import {
+  CandidateLink,
+  PartyDot,
+  SourceBar,
+  SourceLegend,
+  cycleLabel,
+  money,
+  shortSeat,
+} from "@/components/campaign-bits";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   getMapConnections,
   getState,
+  getStateCampaigns,
   getStateOfficials,
   getStateVotes,
 } from "@/lib/api";
@@ -22,6 +32,7 @@ import type {
   MapConnectionsResponse,
   Official,
   PartyCounts,
+  StateCampaignsResponse,
   PresidentialResponse,
   PresidentialResult,
   StateDetailResponse,
@@ -184,6 +195,7 @@ export function StateMap({
   const [detailError, setDetailError] = useState(false);
   const [stateVotes, setStateVotes] = useState<StateVote[] | null>(null);
   const [officials, setOfficials] = useState<StateOfficialsResponse | null>(null);
+  const [campaigns, setCampaigns] = useState<StateCampaignsResponse | null>(null);
   const [member, setMember] = useState<StateMember | null>(null);
   const [connections, setConnections] = useState<MapConnectionsResponse | null>(
     null,
@@ -239,8 +251,12 @@ export function StateMap({
     setMember(null);
     setStateVotes(null);
     setOfficials(null);
+    setCampaigns(null);
     if (!selected) return;
     let cancelled = false;
+    getStateCampaigns(selected, { limit: 5 })
+      .then((res) => !cancelled && setCampaigns(res))
+      .catch(() => undefined);
     getStateOfficials(selected)
       .then((res) => !cancelled && setOfficials(res))
       .catch(() => undefined);
@@ -555,6 +571,7 @@ export function StateMap({
           history={selected ? elections?.states[selected] ?? null : null}
           year={mode === "president" || mode === "shift" ? year : null}
           sourceUrl={elections?.source_url ?? null}
+          campaigns={campaigns}
           error={detailError}
           period={period}
           member={member}
@@ -707,6 +724,7 @@ function StatePanel({
   history,
   year,
   sourceUrl,
+  campaigns,
   error,
   period,
   member,
@@ -721,6 +739,7 @@ function StatePanel({
   history: PresidentialResult[] | null;
   year: number | null;
   sourceUrl: string | null;
+  campaigns: StateCampaignsResponse | null;
   error: boolean;
   period: string;
   member: StateMember | null;
@@ -788,6 +807,44 @@ function StatePanel({
           from tracked corporate PACs to this delegation, {period}
         </div>
       </div>
+
+      {campaigns && campaigns.cycle !== null && campaigns.campaigns.length > 0 && (
+        <section className="space-y-2">
+          <h3 className="text-xs font-medium uppercase tracking-wide text-muted">
+            Campaign money, {cycleLabel(campaigns.cycle)}
+          </h3>
+          <p className="leading-snug">
+            <span className="font-medium text-ink">{money(campaigns.receipts ?? 0)}</span> raised
+            by {campaigns.total} House and Senate candidates, plus{" "}
+            <span className="font-medium text-ink">{money(campaigns.outside ?? 0)}</span> spent
+            by outside groups.
+          </p>
+          <ul className="space-y-2">
+            {campaigns.campaigns.map((c) => (
+              <li key={c.cand_id}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="min-w-0 truncate">
+                    <PartyDot party={c.party} />
+                    <CandidateLink c={c} />
+                    <span className="ml-1.5 text-xs text-muted">{shortSeat(c)}</span>
+                  </span>
+                  <span className="tabular-nums text-ink">{money(c.receipts)}</span>
+                </div>
+                <div className="mt-1">
+                  <SourceBar totals={c} height={6} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <SourceLegend />
+          <a
+            href={`/campaigns?cycle=${campaigns.cycle}&state=${campaigns.state}#candidates`}
+            className="inline-block text-xs"
+          >
+            All {campaigns.total} candidates →
+          </a>
+        </section>
+      )}
 
       {error && <p className="text-red-700">Couldn&apos;t load this state.</p>}
       {!detail && !error && <p className="text-muted">Loading…</p>}
