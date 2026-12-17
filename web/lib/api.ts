@@ -5,6 +5,12 @@
 // to localhost for `next dev`.
 
 import type {
+  BillsResponse,
+  PoliticianVotesResponse,
+  StateVotesResponse,
+  VoteCategory,
+  VoteDetailResponse,
+  VoteListResponse,
   EdgeView,
   HealthResponse,
   MapConnectionsResponse,
@@ -146,6 +152,66 @@ export async function getState(
     if (err instanceof ApiError && err.status === 404) return null;
     throw err;
   }
+}
+
+async function orNull<T>(path: string): Promise<T | null> {
+  try {
+    return await jsonFetch<T>(path);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return null;
+    throw err;
+  }
+}
+
+export async function getVotes(opts: {
+  chamber?: string;
+  category?: VoteCategory;
+  measure?: string;
+  limit?: number;
+  offset?: number;
+} = {}): Promise<VoteListResponse> {
+  const params = new URLSearchParams();
+  if (opts.chamber) params.set("chamber", opts.chamber);
+  if (opts.category) params.set("category", opts.category);
+  if (opts.measure) params.set("measure", opts.measure);
+  if (opts.limit !== undefined) params.set("limit", String(opts.limit));
+  if (opts.offset !== undefined) params.set("offset", String(opts.offset));
+  return jsonFetch<VoteListResponse>(`/votes?${params.toString()}`);
+}
+
+export async function getVote(id: string): Promise<VoteDetailResponse | null> {
+  return orNull<VoteDetailResponse>(`/votes/${encodeURIComponent(id)}`);
+}
+
+export async function getBills(opts: {
+  limit?: number;
+  offset?: number;
+} = {}): Promise<BillsResponse> {
+  const params = new URLSearchParams();
+  if (opts.limit !== undefined) params.set("limit", String(opts.limit));
+  if (opts.offset !== undefined) params.set("offset", String(opts.offset));
+  return jsonFetch<BillsResponse>(`/bills?${params.toString()}`);
+}
+
+export async function getPoliticianVotes(
+  id: string,
+  opts: { category?: VoteCategory; limit?: number } = {},
+): Promise<PoliticianVotesResponse | null> {
+  const params = new URLSearchParams();
+  if (opts.category) params.set("category", opts.category);
+  if (opts.limit !== undefined) params.set("limit", String(opts.limit));
+  return orNull<PoliticianVotesResponse>(
+    `/politicians/${encodeURIComponent(id)}/votes?${params.toString()}`,
+  );
+}
+
+export async function getStateVotes(
+  code: string,
+  limit = 8,
+): Promise<StateVotesResponse | null> {
+  return orNull<StateVotesResponse>(
+    `/states/${encodeURIComponent(code)}/votes?limit=${limit}`,
+  );
 }
 
 export { ApiError };

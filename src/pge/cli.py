@@ -208,6 +208,58 @@ def ingest_congress(
     typer.echo(json.dumps(result, sort_keys=True))
 
 
+@ingest_app.command("votes")
+def ingest_votes(
+    year: Annotated[int, typer.Option("--year", "-y", help="Calendar year, e.g. 2025.")],
+    chamber: Annotated[
+        str, typer.Option("--chamber", "-c", help="house | senate | both")
+    ] = "both",
+    limit: Annotated[
+        int | None,
+        typer.Option("--limit", help="Only the first N roll calls per chamber (sanity runs)."),
+    ] = None,
+    legislators_cache_dir: Annotated[
+        Path,
+        typer.Option(
+            "--legislators-cache",
+            help="Directory with the congress-legislators YAML (maps Senate ids).",
+        ),
+    ] = Path("data/ref"),
+    cache_dir: Annotated[
+        Path, typer.Option("--cache", help="Where downloaded vote XML is kept.")
+    ] = Path("data/votes"),
+    path: PathOpt = DEFAULT_DB_PATH,
+) -> None:
+    """Pull roll-call votes from the House Clerk and Senate. No API key.
+
+    Run ``pge ingest congress --entity bootstrap`` first: Senate votes are
+    matched to members through the legislators YAML it downloads.
+    """
+    from pge.sources.votes import ingest as votes_ingest
+
+    if chamber not in {"house", "senate", "both"}:
+        raise typer.BadParameter("--chamber must be house | senate | both")
+    init_db(path)  # adds the vote tables to databases created before them
+    result: dict[str, dict[str, int]] = {}
+    with GraphDB.open(path) as db:
+        if chamber in {"house", "both"}:
+            result["house"] = votes_ingest.ingest_house(
+                db, year=year, cache_dir=cache_dir, limit=limit
+            )
+        if chamber in {"senate", "both"}:
+            result["senate"] = votes_ingest.ingest_senate(
+                db,
+                year=year,
+                legislator_files=[
+                    legislators_cache_dir / "legislators-current.yaml",
+                    legislators_cache_dir / "legislators-historical.yaml",
+                ],
+                cache_dir=cache_dir,
+                limit=limit,
+            )
+    typer.echo(json.dumps(result, sort_keys=True))
+
+
 @ingest_app.command("lda")
 def ingest_lda(
     year: Annotated[

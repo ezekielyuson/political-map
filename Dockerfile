@@ -32,6 +32,8 @@ RUN uv sync --frozen --no-dev
 #      ~535 Politician nodes plus the bioguide<->FEC id bridge.
 #    - FEC bulk PAC->candidate file (~50 MB compressed) from fec.gov -- gives
 #      us real Donation edges from major corporate PACs to those politicians.
+#    - roll-call votes (~1,700 small XML files) from clerk.house.gov and
+#      www.senate.gov -- gives us every member's vote for the 119th Congress.
 # If the build is offline, this step fails loudly. Comment out the second
 # RUN if you want a politicians-only deploy.
 RUN mkdir -p /app/data/ref /app/data/fec_bulk && \
@@ -42,7 +44,12 @@ RUN mkdir -p /app/data/ref /app/data/fec_bulk && \
     (uv run pge ingest fec --entity bulk-pas2 --cycle 2024 \
         --path /app/data/pge.db \
      || echo "[build] bulk-pas2 ingest failed; continuing with politicians-only seed") && \
-    rm -rf /app/data/fec_bulk
+    (uv run pge ingest votes --year 2025 --path /app/data/pge.db \
+        --legislators-cache /app/data/ref --cache /app/data/votes && \
+     uv run pge ingest votes --year 2026 --path /app/data/pge.db \
+        --legislators-cache /app/data/ref --cache /app/data/votes \
+     || echo "[build] votes ingest failed; continuing without roll-call votes") && \
+    rm -rf /app/data/fec_bulk /app/data/votes
 
 COPY scripts/entrypoint.sh /app/scripts/entrypoint.sh
 RUN chmod +x /app/scripts/entrypoint.sh

@@ -97,6 +97,11 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                 "edges_between": "/edges-between?a=<id>&b=<id>",
                 "map_states": "/map/states",
                 "state": "/states/{code}",
+                "state_votes": "/states/{code}/votes",
+                "votes": "/votes?chamber=&category=&measure=",
+                "vote": "/votes/{id}",
+                "bills": "/bills",
+                "politician_votes": "/politicians/{id}/votes",
             },
         }
 
@@ -423,6 +428,233 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             "companies": [dict(r) for r in company_rows],
             "donation_period": _donation_period(db),
         }
+
+    roll_call_cols = (
+        "id, chamber, congress, session, number, voted_at, question, result, "
+        "category, measure, title, yeas, nays, present, not_voting, source_url"
+    )
+    vote_positions = ("yea", "nay", "present", "not_voting", "other")
+
+    def _has_votes(db: GraphDB) -> bool:
+        """False for databases created before the vote tables existed."""
+        return (
+            db.conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'roll_calls'"
+            ).fetchone()
+            is not None
+        )
+
+    def _roll_call_filters(
+        chamber: str | None, category: str | None, measure: str | None
+    ) -> tuple[str, list[Any]]:
+        clauses, params = ["1 = 1"], []
+        if chamber:
+            clauses.append("chamber = ?")
+            params.append(chamber)
+        if category:
+            clauses.append("category = ?")
+            params.append(category)
+        if measure:
+            clauses.append("measure = ?")
+            params.append(measure)
+        return " AND ".join(clauses), params
+
+    @application.get("/votes")
+    def list_votes(
+        db: Annotated[GraphDB, Depends(get_db)],
+        chamber: Annotated[str | None, Query(pattern="^(house|senate)$")] = None,
+        category: Annotated[
+            str | None, Query(pattern="^(legislation|nomination|procedural)$")
+        ] = None,
+        measure: Annotated[str | None, Query()] = None,
+        limit: Annotated[int, Query(ge=1, le=200)] = 50,
+        offset: Annotated[int, Query(ge=0)] = 0,
+    ) -> dict:
+        """Roll-call votes, newest first."""
+        if not _has_votes(db):
+            return {"votes": [], "total": 0, "limit": limit, "offset": offset}
+        where, params = _roll_call_filters(chamber, category, measure)
+        total = db.conn.execute(
+            f"SELECT COUNT(*) FROM roll_calls WHERE {where}", params
+        ).fetchone()[0]
+        rows = db.conn.execute(
+            f"SELECT {roll_call_cols} FROM roll_calls WHERE {where} "
+            "ORDER BY voted_at DESC, number DESC LIMIT ? OFFSET ?",
+            (*params, limit, offset),
+        ).fetchall()
+        return {
+            "votes": [dict(r) for r in rows],
+            "total": total,
+            "limit": limit,
+            "offset": offset,
+        }
+
+    @application.get("/votes/{roll_call_id}")
+    def read_vote(roll_call_id: str, db: Annotated[GraphDB, Depends(get_db)]) -> dict:
+        """One roll call: every member's position, plus party and state tallies."""
+        row = (
+            db.conn.execute(
+                f"SELECT {roll_call_cols} FROM roll_calls WHERE id = ?", (roll_call_id,)
+            ).fetchone()
+            if _has_votes(db)
+            else None
+        )
+        if row is None:
+            raise HTTPException(status_code=404, detail=f"unknown vote: {roll_call_id}")
+        members = [
+            dict(r)
+            for r in db.conn.execute(
+                """
+                SELECT mv.politician_id AS id, n.name AS name, mv.position AS position,
+                       json_extract(n.payload, '$.party') AS party,
+                       json_extract(n.payload, '$.state') AS state
+                FROM member_votes mv
+                LEFT JOIN nodes n ON n.id = mv.politician_id
+                WHERE mv.roll_call_id = ?
+                ORDER BY n.name IS NULL, n.name
+                """,
+                (roll_call_id,),
+            )
+        ]
+
+        def tally(key: str) -> list[dict]:
+            groups: dict[str, dict] = {}
+            for m in members:
+                if m[key] is None:
+                    continue
+                slot = groups.setdefault(m[key], {key: m[key], **dict.fromkeys(vote_positions, 0)})
+                slot[m["position"]] += 1
+            return sorted(groups.values(), key=lambda g: g[key])
+
+        return {
+            "vote": dict(row),
+            "members": members,
+            "by_party": tally("party"),
+            "by_state": tally("state"),
+        }
+
+    @application.get("/bills")
+    def list_bills(
+        db: Annotated[GraphDB, Depends(get_db)],
+        limit: Annotated[int, Query(ge=1, le=200)] = 50,
+        offset: Annotated[int, Query(ge=0)] = 0,
+    ) -> dict:
+        """Bills and resolutions that have had a roll-call vote, most recently
+        voted first, each with its latest vote. Measures that never reached a
+        recorded vote are not in this dataset."""
+        if not _has_votes(db):
+            return {"bills": [], "total": 0, "limit": limit, "offset": offset}
+        total = db.conn.execute(
+            "SELECT COUNT(*) FROM (SELECT 1 FROM roll_calls "
+            "WHERE category = 'legislation' GROUP BY congress, measure)"
+        ).fetchone()[0]
+        rows = db.conn.execute(
+            """
+            WITH ranked AS (
+                SELECT *,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY congress, measure
+                           ORDER BY voted_at DESC, chamber, number DESC
+                       ) AS recency,
+                       COUNT(*) OVER (PARTITION BY congress, measure) AS roll_calls,
+                       FIRST_VALUE(title) OVER (
+                           PARTITION BY congress, measure
+                           ORDER BY (question LIKE '%Passage%' OR question LIKE '%Pass%') DESC,
+                                    (question LIKE '%Amendment%') ASC,
+                                    voted_at, number
+                       ) AS bill_title
+                FROM roll_calls
+                WHERE category = 'legislation'
+            )
+            SELECT congress, measure, bill_title AS title, roll_calls,
+                   id AS last_vote_id, chamber AS last_chamber, voted_at AS last_voted_at,
+                   question AS last_question, result AS last_result,
+                   yeas AS last_yeas, nays AS last_nays
+            FROM ranked WHERE recency = 1
+            ORDER BY last_voted_at DESC, measure
+            LIMIT ? OFFSET ?
+            """,
+            (limit, offset),
+        ).fetchall()
+        return {
+            "bills": [dict(r) for r in rows],
+            "total": total,
+            "limit": limit,
+            "offset": offset,
+        }
+
+    @application.get("/politicians/{node_id}/votes")
+    def politician_votes(
+        node_id: str,
+        db: Annotated[GraphDB, Depends(get_db)],
+        category: Annotated[
+            str | None, Query(pattern="^(legislation|nomination|procedural)$")
+        ] = None,
+        limit: Annotated[int, Query(ge=1, le=200)] = 25,
+        offset: Annotated[int, Query(ge=0)] = 0,
+    ) -> dict:
+        """How one member voted, newest first, with a count per position."""
+        canonical = get_node(db, node_id)
+        if canonical is None:
+            raise HTTPException(status_code=404, detail=f"unknown node: {node_id}")
+        if not _has_votes(db):
+            return {"votes": [], "positions": {}, "limit": limit, "offset": offset}
+        where, params = _roll_call_filters(None, category, None)
+        positions = {
+            r["position"]: r["n"]
+            for r in db.conn.execute(
+                f"""
+                SELECT mv.position AS position, COUNT(*) AS n
+                FROM member_votes mv JOIN roll_calls rc ON rc.id = mv.roll_call_id
+                WHERE mv.politician_id = ? AND {where} GROUP BY mv.position
+                """,
+                (canonical.id, *params),
+            )
+        }
+        rows = db.conn.execute(
+            f"""
+            SELECT mv.position AS position, {roll_call_cols}
+            FROM member_votes mv JOIN roll_calls rc ON rc.id = mv.roll_call_id
+            WHERE mv.politician_id = ? AND {where}
+            ORDER BY voted_at DESC, number DESC LIMIT ? OFFSET ?
+            """,
+            (canonical.id, *params, limit, offset),
+        ).fetchall()
+        return {
+            "votes": [dict(r) for r in rows],
+            "positions": positions,
+            "limit": limit,
+            "offset": offset,
+        }
+
+    @application.get("/states/{code}/votes")
+    def state_votes(
+        code: str,
+        db: Annotated[GraphDB, Depends(get_db)],
+        limit: Annotated[int, Query(ge=1, le=50)] = 8,
+    ) -> dict:
+        """Recent votes on legislation, with how this state's delegation split."""
+        code = code.upper()
+        ids = [m["id"] for m in _state_members(db, code)]
+        if not ids:
+            raise HTTPException(status_code=404, detail=f"unknown state: {code}")
+        if not _has_votes(db):
+            return {"code": code, "votes": []}
+        marks = ",".join("?" * len(ids))
+        tallies = ", ".join(
+            f"SUM(mv.position = '{p}') AS delegation_{p}" for p in vote_positions[:4]
+        )
+        rows = db.conn.execute(
+            f"""
+            SELECT {roll_call_cols}, {tallies}
+            FROM member_votes mv JOIN roll_calls rc ON rc.id = mv.roll_call_id
+            WHERE mv.politician_id IN ({marks}) AND rc.category = 'legislation'
+            GROUP BY rc.id
+            ORDER BY rc.voted_at DESC, rc.number DESC LIMIT ?
+            """,
+            (*ids, limit),
+        ).fetchall()
+        return {"code": code, "votes": [dict(r) for r in rows]}
 
     @application.get("/edges-between")
     def read_edges_between(

@@ -8,6 +8,8 @@ and confidence — no inferred causation, no invented links.
 
 - **Ingests** from public sources (FEC, Congress.gov, Senate LDA), each in
   its own subpackage with `fetch` / `parse` / `to_graph` separation.
+- **Tracks votes**: every House and Senate roll call, with each member's
+  position, served as per-bill, per-member and per-state views.
 - **Stores** as typed nodes + edges in SQLite (Postgres-portable schema).
 - **Resolves** the same person across sources via an explicit alias table
   (e.g. an FEC candidate id and a Congress.gov bioguide id collapse to one
@@ -35,6 +37,10 @@ uv run pge ingest fec      --entity committees --since 2024-01-01
 uv run pge ingest fec      --entity candidates --cycle 2024
 uv run pge ingest congress --entity members
 uv run pge ingest lda      --year 2024 --period q2
+
+# 4b. roll-call votes (no API key; House Clerk + Senate XML)
+uv run pge ingest congress --entity bootstrap   # members + Senate id mapping
+uv run pge ingest votes --year 2026
 
 # 5. resolve cross-source duplicates
 uv run pge ingest congress --entity resolve   # bioguide <-> FEC ids

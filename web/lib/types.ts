@@ -166,3 +166,90 @@ export interface StateDetailResponse {
   companies: StateCompany[];
   donation_period: DonationPeriod;
 }
+
+// Roll-call votes
+export type VotePosition = "yea" | "nay" | "present" | "not_voting" | "other";
+export type VoteCategory = "legislation" | "nomination" | "procedural";
+
+export interface RollCall {
+  id: string;
+  chamber: "house" | "senate";
+  congress: number;
+  session: number;
+  number: number;
+  voted_at: string | null;
+  question: string;
+  result: string;
+  category: VoteCategory;
+  measure: string | null;
+  title: string | null;
+  yeas: number;
+  nays: number;
+  present: number;
+  not_voting: number;
+  source_url: string;
+}
+
+export interface VoteListResponse {
+  votes: RollCall[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export type PositionCounts = Record<VotePosition, number>;
+
+export interface VoteMember {
+  id: string;
+  name: string | null;
+  position: VotePosition;
+  party: string | null;
+  state: string | null;
+}
+
+export interface VoteDetailResponse {
+  vote: RollCall;
+  members: VoteMember[];
+  by_party: (PositionCounts & { party: string })[];
+  by_state: (PositionCounts & { state: string })[];
+}
+
+export interface Bill {
+  congress: number;
+  measure: string;
+  title: string | null;
+  roll_calls: number;
+  last_vote_id: string;
+  last_chamber: "house" | "senate";
+  last_voted_at: string | null;
+  last_question: string;
+  last_result: string;
+  last_yeas: number;
+  last_nays: number;
+}
+
+export interface BillsResponse {
+  bills: Bill[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface PoliticianVotesResponse {
+  votes: (RollCall & { position: VotePosition })[];
+  positions: Partial<PositionCounts>;
+  limit: number;
+  offset: number;
+}
+
+export interface StateVote extends RollCall {
+  delegation_yea: number;
+  delegation_nay: number;
+  delegation_present: number;
+  delegation_not_voting: number;
+}
+
+export interface StateVotesResponse {
+  code: string;
+  votes: StateVote[];
+}

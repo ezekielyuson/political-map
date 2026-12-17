@@ -2,12 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { geoAlbersUsa, geoPath } from "d3-geo";
-import { feature } from "topojson-client";
-import type { Topology, GeometryCollection } from "topojson-specification";
-import statesTopology from "us-atlas/states-albers-10m.json";
-import { getMapConnections, getState } from "@/lib/api";
-import { OFF_MAP_CODES, STATE_BY_FIPS, STATE_NAME } from "@/lib/states";
+import { getMapConnections, getState, getStateVotes } from "@/lib/api";
+import { PositionTally, formatDate } from "@/components/vote-bits";
+import { OFF_MAP_CODES, STATE_NAME } from "@/lib/states";
+import {
+  MAP_HEIGHT as HEIGHT,
+  MAP_WIDTH as WIDTH,
+  STATE_CENTROID as CENTROID,
+  STATE_SHAPES,
+  projection,
+} from "@/lib/us-shapes";
 import type {
   DonationPeriod,
   MapConnectionsResponse,
@@ -15,30 +19,8 @@ import type {
   StateDetailResponse,
   StateMember,
   StateSummary,
+  StateVote,
 } from "@/lib/types";
-
-// The us-atlas Albers file is pre-projected into a 975x610 box; this
-// projection reproduces it so we can place company HQs on the same canvas.
-const WIDTH = 975;
-const HEIGHT = 610;
-const projection = geoAlbersUsa().scale(1300).translate([487.5, 305]);
-const path = geoPath();
-
-const topology = statesTopology as unknown as Topology<{
-  states: GeometryCollection<{ name: string }>;
-}>;
-const STATE_SHAPES = feature(topology, topology.objects.states).features.flatMap(
-  (f) => {
-    const info = STATE_BY_FIPS[String(f.id)];
-    const d = path(f);
-    if (!info || !d) return [];
-    const [cx, cy] = path.centroid(f);
-    return [{ ...info, d, cx, cy }];
-  },
-);
-const CENTROID: Record<string, [number, number]> = Object.fromEntries(
-  STATE_SHAPES.map((s) => [s.code, [s.cx, s.cy]]),
-);
 
 const PARTY_COLOR: Record<string, string> = {
   DEM: "#2563eb",
@@ -122,6 +104,7 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
   );
   const [detail, setDetail] = useState<StateDetailResponse | null>(null);
   const [detailError, setDetailError] = useState(false);
+  const [stateVotes, setStateVotes] = useState<StateVote[] | null>(null);
   const [member, setMember] = useState<StateMember | null>(null);
   const [connections, setConnections] = useState<MapConnectionsResponse | null>(
     null,
@@ -159,8 +142,12 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
     setDetail(null);
     setDetailError(false);
     setMember(null);
+    setStateVotes(null);
     if (!selected) return;
     let cancelled = false;
+    getStateVotes(selected, 6)
+      .then((res) => !cancelled && setStateVotes(res?.votes ?? []))
+      .catch(() => !cancelled && setStateVotes([]));
     getState(selected)
       .then((res) => {
         if (cancelled) return;
@@ -391,6 +378,7 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
           code={selected}
           summary={selected ? byCode.get(selected) ?? null : null}
           detail={detail}
+          votes={stateVotes}
           error={detailError}
           period={period}
           member={member}
@@ -520,6 +508,7 @@ function StatePanel({
   code,
   summary,
   detail,
+  votes,
   error,
   period,
   member,
@@ -529,6 +518,7 @@ function StatePanel({
   code: string | null;
   summary: StateSummary | null;
   detail: StateDetailResponse | null;
+  votes: StateVote[] | null;
   error: boolean;
   period: string;
   member: StateMember | null;
@@ -610,6 +600,34 @@ function StatePanel({
               </li>
             ))}
           </ol>
+        </section>
+      )}
+
+      {votes && votes.length > 0 && (
+        <section>
+          <h3 className="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted">
+            Recent votes on legislation
+          </h3>
+          <ul className="space-y-2.5">
+            {votes.map((v) => (
+              <li key={v.id}>
+                <Link href={`/votes/${v.id}`} className="block leading-snug">
+                  {v.measure}
+                  {v.title ? `: ${v.title}` : ""}
+                </Link>
+                <div className="text-xs text-muted">
+                  {v.chamber === "house" ? "House" : "Senate"} ·{" "}
+                  {formatDate(v.voted_at)} · {v.question} · {v.result}
+                </div>
+                <PositionTally
+                  label="This delegation"
+                  yea={v.delegation_yea}
+                  nay={v.delegation_nay}
+                  other={v.delegation_present + v.delegation_not_voting}
+                />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

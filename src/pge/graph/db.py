@@ -20,7 +20,7 @@ DEFAULT_DB_PATH = Path("data/pge.db")
 
 # Bumped whenever the schema changes; ``init_db`` writes this into ``meta``
 # so we can detect mismatches before they corrupt anything.
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 _SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -113,6 +113,39 @@ CREATE TABLE IF NOT EXISTS review_queue (
 
 CREATE INDEX IF NOT EXISTS idx_review_queue_status ON review_queue(status);
 CREATE INDEX IF NOT EXISTS idx_review_queue_score ON review_queue(score);
+
+-- Roll-call votes. Kept out of ``edges`` for size: see pge.sources.votes.
+CREATE TABLE IF NOT EXISTS roll_calls (
+    id          TEXT PRIMARY KEY,          -- e.g. h119-1-100, s119-2-12
+    chamber     TEXT NOT NULL,             -- house | senate
+    congress    INTEGER NOT NULL,
+    session     INTEGER NOT NULL,
+    number      INTEGER NOT NULL,
+    voted_at    TEXT,
+    question    TEXT NOT NULL,
+    result      TEXT NOT NULL,
+    category    TEXT NOT NULL,             -- legislation | nomination | procedural
+    measure     TEXT,                      -- e.g. "H.R. 1"
+    title       TEXT,
+    yeas        INTEGER NOT NULL DEFAULT 0,
+    nays        INTEGER NOT NULL DEFAULT 0,
+    present     INTEGER NOT NULL DEFAULT 0,
+    not_voting  INTEGER NOT NULL DEFAULT 0,
+    source_url  TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_roll_calls_date ON roll_calls(voted_at);
+CREATE INDEX IF NOT EXISTS idx_roll_calls_measure ON roll_calls(congress, measure);
+
+CREATE TABLE IF NOT EXISTS member_votes (
+    roll_call_id   TEXT NOT NULL,
+    politician_id  TEXT NOT NULL,
+    position       TEXT NOT NULL,          -- yea | nay | present | not_voting | other
+    PRIMARY KEY (roll_call_id, politician_id),
+    FOREIGN KEY (roll_call_id) REFERENCES roll_calls(id) ON DELETE CASCADE
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS idx_member_votes_politician ON member_votes(politician_id);
 """
 
 

@@ -28,6 +28,12 @@ export default function RootLayout({
               <Link href="/map" className="hover:text-ink no-underline">
                 Map
               </Link>
+              <Link href="/votes" className="hover:text-ink no-underline">
+                Votes
+              </Link>
+              <Link href="/bills" className="hover:text-ink no-underline">
+                Bills
+              </Link>
               <Link href="/paths" className="hover:text-ink no-underline">
                 Paths
               </Link>
