@@ -27,7 +27,7 @@ Caveats
   to avoid loading the whole thing into memory.
 * The pas2 file uses pipe (``|``) as a separator and has no header row.
   Column order is fixed by FEC; documented inline in :data:`PAS2_COLS`.
-* Cycle is 2-digit in the filenames (``pas24.zip``, not ``pas2024.zip``)
+* Cycle is 2-digit in the filenames (``pas224.zip``, not ``pas22024.zip``)
   but 4-digit in the URL path. Annoying but consistent.
 """
 
@@ -222,6 +222,12 @@ def write_donations(
     """Stream pas2.txt; for each row whose sender is a tracked PAC and whose
     recipient candidate maps to a current bioguide, write a Donation edge."""
     written = 0
+    # The legislators index can know bioguides that have no node in this DB
+    # (e.g. former members); an edge to one would violate the foreign key and
+    # abort the whole run, so skip those rows.
+    known_politicians = {
+        r[0] for r in db.conn.execute("SELECT id FROM nodes WHERE kind = 'Politician'")
+    }
     for row in _iter_zip_rows(pas2_zip, "itpas2.txt", PAS2_COLS):
         cmte_id = row.get("CMTE_ID", "").strip()
         if cmte_id not in pac_ids:
@@ -230,7 +236,7 @@ def write_donations(
         if not cand_id:
             continue
         bioguide = fec_to_bioguide.get(cand_id)
-        if not bioguide:
+        if not bioguide or f"pol:{bioguide}" not in known_politicians:
             continue
 
         amount_str = row.get("TRANSACTION_AMT", "0").strip() or "0"
@@ -284,7 +290,7 @@ def ingest_bulk_pas2(
 ) -> dict[str, int]:
     """End-to-end orchestrator. Idempotent."""
     cm_url = _bulk_url(cycle, "cm")
-    pas2_url = _bulk_url(cycle, "pas")
+    pas2_url = _bulk_url(cycle, "pas2")
     cm_zip = _download(cm_url, cache_dir)
     pas2_zip = _download(pas2_url, cache_dir)
 

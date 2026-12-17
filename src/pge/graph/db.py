@@ -135,7 +135,10 @@ class GraphDB:
     def open(cls, path: Path | str = DEFAULT_DB_PATH) -> GraphDB:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        return cls(sqlite3.connect(path))
+        # FastAPI runs a sync dependency's setup and the endpoint itself on
+        # different worker threads, so the connection must be usable across
+        # threads. Each request still gets its own connection.
+        return cls(sqlite3.connect(path, check_same_thread=False))
 
     def close(self) -> None:
         self.conn.close()
