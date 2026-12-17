@@ -30,7 +30,7 @@ from typing import Annotated, Any
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from pge.api import campaigns, donors
+from pge.api import campaigns, companies, donors
 from pge.graph.db import DEFAULT_DB_PATH, GraphDB
 from pge.graph.queries import (
     NodeView,
@@ -117,6 +117,8 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                 "donors": "/donors?cycle=&q=&state=&lean=&sort=",
                 "donors_overview": "/donors/overview?cycle=",
                 "donor": "/donors/{donor_id}",
+                "companies": "/companies?cycle=&sector=&sort=",
+                "company": "/companies/{slug}",
             },
         }
 
@@ -842,6 +844,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
 
     campaigns.register(application, get_db)
     donors.register(application, get_db)
+    companies.register(application, get_db)
 
     return application
 

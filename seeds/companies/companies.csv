@@ -1,0 +1,146 @@
+slug,name,sector,aliases
+alphabet,Alphabet (Google),Tech,GOOGLE*;ALPHABET;YOUTUBE;WAYMO;GOOGLE DEEPMIND;DEEPMIND;VERILY*
+amazon,Amazon,Tech,AMAZON;AMAZON COM*;AMAZONCOM*;AMAZON WEB SERVICES*;AWS;AMAZONCOM;AMAZON LAB126;WHOLE FOODS*
+apple,Apple,Tech,APPLE;APPLE COMPUTER
+microsoft,Microsoft,Tech,MICROSOFT*;LINKEDIN*;GITHUB
+meta,Meta (Facebook),Tech,META;META PLATFORMS*;FACEBOOK*;INSTAGRAM;WHATSAPP
+nvidia,Nvidia,Tech,NVIDIA*
+openai,OpenAI,Tech,OPENAI*;OPEN AI
+anthropic,Anthropic,Tech,ANTHROPIC*
+tesla,Tesla,Tech,TESLA;TESLA MOTORS
+spacex,SpaceX,Tech,SPACEX;SPACE EXPLORATION TECHNOLOGIES*;SPACE X
+oracle,Oracle,Tech,ORACLE*
+ibm,IBM,Tech,IBM*;INTERNATIONAL BUSINESS MACHINES*
+intel,Intel,Tech,INTEL
+cisco,Cisco,Tech,CISCO*
+salesforce,Salesforce,Tech,SALESFORCE*;SALESFORCE COM;SLACK;SLACK TECHNOLOGIES
+adobe,Adobe,Tech,ADOBE;ADOBE SYSTEMS
+netflix,Netflix,Tech,NETFLIX*
+uber,Uber,Tech,UBER;UBER TECHNOLOGIES*
+airbnb,Airbnb,Tech,AIRBNB*
+palantir,Palantir,Tech,PALANTIR*
+qualcomm,Qualcomm,Tech,QUALCOMM*
+amd,AMD,Tech,AMD;ADVANCED MICRO DEVICES*
+dell,Dell,Tech,DELL;DELL TECHNOLOGIES;DELL EMC
+hp,HP,Tech,HP;HEWLETT PACKARD*;HEWLETT-PACKARD*;HP ENTERPRISE;HPE
+stripe,Stripe,Tech,STRIPE
+coinbase,Coinbase,Tech,COINBASE*
+x-twitter,X (Twitter),Tech,TWITTER*
+jpmorgan,JPMorgan Chase,Finance,JPMORGAN*;JP MORGAN*;J P MORGAN*;JPMC;CHASE;CHASE BANK
+bank-of-america,Bank of America,Finance,BANK OF AMERICA*;MERRILL LYNCH*;BOFA*;MERRILL
+goldman-sachs,Goldman Sachs,Finance,GOLDMAN SACHS*;GOLDMAN
+morgan-stanley,Morgan Stanley,Finance,MORGAN STANLEY*
+citigroup,Citigroup,Finance,CITIGROUP*;CITI;CITIBANK*
+wells-fargo,Wells Fargo,Finance,WELLS FARGO*
+blackrock,BlackRock,Finance,BLACKROCK*
+blackstone,Blackstone,Finance,BLACKSTONE;BLACKSTONE GROUP;THE BLACKSTONE GROUP
+citadel,Citadel,Finance,CITADEL;CITADEL LLC;CITADEL INVESTMENT GROUP;CITADEL SECURITIES
+kkr,KKR,Finance,KKR*;KOHLBERG KRAVIS ROBERTS*
+apollo,Apollo Global Management,Finance,APOLLO GLOBAL MANAGEMENT*;APOLLO MANAGEMENT;APOLLO GLOBAL
+carlyle,Carlyle Group,Finance,CARLYLE;THE CARLYLE GROUP;CARLYLE GROUP
+berkshire,Berkshire Hathaway,Finance,BERKSHIRE HATHAWAY;BERKSHIRE HATHAWAY ENERGY
+visa,Visa,Finance,VISA
+mastercard,Mastercard,Finance,MASTERCARD*
+american-express,American Express,Finance,AMERICAN EXPRESS*;AMEX
+capital-one,Capital One,Finance,CAPITAL ONE*
+charles-schwab,Charles Schwab,Finance,CHARLES SCHWAB*;SCHWAB
+fidelity,Fidelity Investments,Finance,FIDELITY INVESTMENTS;FIDELITY;FMR
+susquehanna,Susquehanna International Group,Finance,SUSQUEHANNA INTERNATIONAL GROUP*;SIG;SUSQUEHANNA
+andreessen-horowitz,Andreessen Horowitz,Finance,ANDREESSEN HOROWITZ*;A16Z
+sequoia,Sequoia Capital,Finance,SEQUOIA CAPITAL*
+bain-capital,Bain Capital,Finance,BAIN CAPITAL*
+state-farm,State Farm,Finance,STATE FARM*
+att,AT&T,Telecom and media,AT AND T*;ATT;AT T
+verizon,Verizon,Telecom and media,VERIZON*
+comcast,Comcast (NBCUniversal),Telecom and media,COMCAST*;NBCUNIVERSAL*;NBC UNIVERSAL*;NBC
+t-mobile,T-Mobile,Telecom and media,T-MOBILE*;T MOBILE*;TMOBILE
+disney,Walt Disney Co.,Telecom and media,DISNEY*;WALT DISNEY*;TWDC ENTERPRISES 18;THE WALT DISNEY*;ESPN;ABC NEWS
+warner-bros,Warner Bros. Discovery,Telecom and media,WARNER BROS*;WARNER BROTHERS*;WARNERMEDIA;HBO;CNN
+fox,Fox Corp.,Telecom and media,FOX NEWS*;FOX CORP;FOX;FOX CORPORATION
+paramount,Paramount,Telecom and media,PARAMOUNT;PARAMOUNT GLOBAL;PARAMOUNT PICTURES;CBS*;VIACOM*
+new-york-times,New York Times,Telecom and media,NEW YORK TIMES*;THE NEW YORK TIMES*
+charter,Charter Communications,Telecom and media,CHARTER COMMUNICATIONS*;CHARTER
+boeing,Boeing,Defense and aerospace,BOEING*;THE BOEING*
+lockheed,Lockheed Martin,Defense and aerospace,LOCKHEED*
+rtx,RTX (Raytheon),Defense and aerospace,RAYTHEON*;RTX;PRATT AND WHITNEY;COLLINS AEROSPACE
+northrop,Northrop Grumman,Defense and aerospace,NORTHROP*
+general-dynamics,General Dynamics,Defense and aerospace,GENERAL DYNAMICS*
+l3harris,L3Harris,Defense and aerospace,L3HARRIS*;L3 HARRIS*
+anduril,Anduril,Defense and aerospace,ANDURIL*
+exxonmobil,ExxonMobil,Energy,EXXON*;EXXONMOBIL*
+chevron,Chevron,Energy,CHEVRON*
+conocophillips,ConocoPhillips,Energy,CONOCOPHILLIPS*;CONOCO PHILLIPS*
+koch,Koch Industries,Energy,KOCH INDUSTRIES*;KOCH;KOCH COMPANIES*
+energy-transfer,Energy Transfer,Energy,ENERGY TRANSFER*
+nextera,NextEra Energy,Energy,NEXTERA*;FLORIDA POWER AND LIGHT*;FPL
+duke-energy,Duke Energy,Energy,DUKE ENERGY*
+occidental,Occidental Petroleum,Energy,OCCIDENTAL PETROLEUM*;OXY
+marathon,Marathon Petroleum,Energy,MARATHON PETROLEUM*
+pfizer,Pfizer,Health,PFIZER*
+jnj,Johnson & Johnson,Health,JOHNSON AND JOHNSON*;J AND J;JANSSEN*
+unitedhealth,UnitedHealth Group,Health,UNITEDHEALTH*;UNITED HEALTH GROUP;UNITED HEALTHCARE*;UNITEDHEALTHCARE;OPTUM*
+merck,Merck,Health,MERCK;MERCK AND CO;MERCK SHARP AND DOHME*
+eli-lilly,Eli Lilly,Health,ELI LILLY*;LILLY
+abbvie,AbbVie,Health,ABBVIE*
+cvs,CVS Health,Health,CVS*;AETNA*
+kaiser,Kaiser Permanente,Health,KAISER PERMANENTE*;KAISER;THE PERMANENTE MEDICAL GROUP;KAISER FOUNDATION*
+hca,HCA Healthcare,Health,HCA;HCA HEALTHCARE
+amgen,Amgen,Health,AMGEN*
+moderna,Moderna,Health,MODERNA;MODERNA THERAPEUTICS
+elevance,Elevance (Anthem),Health,ELEVANCE*;THE ELEVANCE*;ANTHEM;ANTHEM BLUE CROSS*
+walmart,Walmart,Retail and consumer,WALMART*;WAL-MART*;WAL MART*;SAMS CLUB
+costco,Costco,Retail and consumer,COSTCO*
+home-depot,Home Depot,Retail and consumer,HOME DEPOT*;THE HOME DEPOT*
+target,Target,Retail and consumer,TARGET;TARGET CORP;TARGET CORPORATION
+uline,Uline,Retail and consumer,ULINE*
+nike,Nike,Retail and consumer,NIKE*
+coca-cola,Coca-Cola,Retail and consumer,COCA-COLA;COCA COLA;THE COCA-COLA;THE COCA COLA
+pepsico,PepsiCo,Retail and consumer,PEPSICO*;PEPSI*
+mcdonalds,McDonald's,Retail and consumer,MCDONALDS*
+starbucks,Starbucks,Retail and consumer,STARBUCKS*
+procter-gamble,Procter & Gamble,Retail and consumer,PROCTER AND GAMBLE*;P AND G;PROCTOR AND GAMBLE*
+lowes,Lowe's,Retail and consumer,LOWES;LOWES HOME*
+kroger,Kroger,Retail and consumer,KROGER*
+tyson,Tyson Foods,Retail and consumer,TYSON FOODS*;TYSON
+ups,UPS,Transport and industry,UPS;UNITED PARCEL SERVICE*
+fedex,FedEx,Transport and industry,FEDEX*;FEDERAL EXPRESS*
+ford,Ford Motor Co.,Transport and industry,FORD MOTOR*;FORD
+gm,General Motors,Transport and industry,GENERAL MOTORS*;GM
+ge,General Electric,Transport and industry,GENERAL ELECTRIC*;GE;GE AEROSPACE;GE HEALTHCARE;GE VERNOVA
+honeywell,Honeywell,Transport and industry,HONEYWELL*
+caterpillar,Caterpillar,Transport and industry,CATERPILLAR*
+deere,John Deere,Transport and industry,JOHN DEERE*;DEERE AND CO;DEERE
+3m,3M,Transport and industry,3M
+delta,Delta Air Lines,Transport and industry,DELTA AIR LINES*;DELTA AIRLINES*
+united-airlines,United Airlines,Transport and industry,UNITED AIRLINES*
+american-airlines,American Airlines,Transport and industry,AMERICAN AIRLINES*
+union-pacific,Union Pacific,Transport and industry,UNION PACIFIC*;UP RAILROAD
+mckinsey,McKinsey,Professional services,MCKINSEY*
+deloitte,Deloitte,Professional services,DELOITTE*
+pwc,PwC,Professional services,PWC*;PRICEWATERHOUSECOOPERS*
+ey,EY (Ernst & Young),Professional services,EY;ERNST AND YOUNG*
+kpmg,KPMG,Professional services,KPMG*
+accenture,Accenture,Professional services,ACCENTURE*
+bcg,Boston Consulting Group,Professional services,BOSTON CONSULTING GROUP*;BCG;THE BOSTON CONSULTING GROUP
+kirkland,Kirkland & Ellis,Professional services,KIRKLAND AND ELLIS*
+abbott,Abbott,Health,ABBOTT;ABBOTT LABORATORIES;ABBOTT LABS
+cigna,Cigna,Health,CIGNA*;THE CIGNA*
+humana,Humana,Health,HUMANA*
+centene,Centene,Health,CENTENE*
+genentech,Genentech (Roche),Health,GENENTECH*;ROCHE
+walgreens,Walgreens,Retail and consumer,WALGREENS*;WALGREEN
+best-buy,Best Buy,Retail and consumer,BEST BUY*
+publix,Publix,Retail and consumer,PUBLIX*
+altria,Altria,Retail and consumer,ALTRIA*;PHILIP MORRIS USA
+southwest,Southwest Airlines,Transport and industry,SOUTHWEST AIRLINES*
+bnsf,BNSF Railway,Transport and industry,BNSF*
+toyota,Toyota,Transport and industry,TOYOTA;TOYOTA MOTOR*
+us-steel,U.S. Steel,Transport and industry,UNITED STATES STEEL*;US STEEL*;U S STEEL
+dow,Dow,Transport and industry,DOW;THE DOW CHEMICAL*;DOW CHEMICAL*
+valero,Valero,Energy,VALERO*
+phillips-66,Phillips 66,Energy,PHILLIPS 66*
+leidos,Leidos,Defense and aerospace,LEIDOS*
+blue-origin,Blue Origin,Defense and aerospace,BLUE ORIGIN*
+metlife,MetLife,Finance,METLIFE*
+prudential,Prudential Financial,Finance,PRUDENTIAL FINANCIAL*;PRUDENTIAL
+allstate,Allstate,Finance,ALLSTATE*

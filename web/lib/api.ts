@@ -10,6 +10,8 @@ import type {
   CampaignDetailResponse,
   CampaignListResponse,
   CampaignOverviewResponse,
+  CompanyDetailResponse,
+  CompanyListResponse,
   DonorDetailResponse,
   DonorListResponse,
   DonorOverviewResponse,
@@ -310,4 +312,18 @@ export async function getDonorOverview(cycle?: number): Promise<DonorOverviewRes
 
 export async function getDonor(id: string): Promise<DonorDetailResponse | null> {
   return orNull<DonorDetailResponse>(`/donors/${encodeURIComponent(id)}`);
+}
+
+export async function getCompanies(
+  opts: { cycle?: number; sector?: string; sort?: string } = {},
+): Promise<CompanyListResponse> {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(opts)) {
+    if (v !== undefined && v !== "") params.set(k, String(v));
+  }
+  return jsonFetch<CompanyListResponse>(`/companies?${params.toString()}`);
+}
+
+export async function getCompany(slug: string): Promise<CompanyDetailResponse | null> {
+  return orNull<CompanyDetailResponse>(`/companies/${encodeURIComponent(slug)}`);
 }

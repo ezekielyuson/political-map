@@ -41,6 +41,9 @@ export default function RootLayout({
               <Link href="/donors" className="hover:text-ink no-underline">
                 Donors
               </Link>
+              <Link href="/companies" className="hover:text-ink no-underline">
+                Companies
+              </Link>
               <Link href="/paths" className="hover:text-ink no-underline">
                 Paths
               </Link>

@@ -20,7 +20,7 @@ DEFAULT_DB_PATH = Path("data/pge.db")
 
 # Bumped whenever the schema changes; ``init_db`` writes this into ``meta``
 # so we can detect mismatches before they corrupt anything.
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 _SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -236,6 +236,49 @@ CREATE TABLE IF NOT EXISTS donor_gifts (
 ) WITHOUT ROWID;
 
 CREATE INDEX IF NOT EXISTS idx_donor_gifts_cmte ON donor_gifts(cycle, cmte_id);
+
+-- How people who work at large companies give, and the companies' own
+-- PACs (see pge.sources.companies). Money is in cents.
+CREATE TABLE IF NOT EXISTS companies (
+    slug    TEXT PRIMARY KEY,
+    name    TEXT NOT NULL,
+    sector  TEXT NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS company_giving (
+    slug        TEXT NOT NULL,
+    cycle       INTEGER NOT NULL,
+    grp         TEXT NOT NULL,             -- exec | staff | pac
+    donors      INTEGER NOT NULL,
+    donors_dem  INTEGER NOT NULL,          -- people whose money went mostly to that side
+    donors_rep  INTEGER NOT NULL,
+    gifts       INTEGER NOT NULL,
+    to_dem      INTEGER NOT NULL,
+    to_rep      INTEGER NOT NULL,
+    to_unknown  INTEGER NOT NULL,
+    PRIMARY KEY (slug, cycle, grp)
+) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS company_recipients (
+    slug          TEXT NOT NULL,
+    cycle         INTEGER NOT NULL,
+    grp           TEXT NOT NULL,
+    recipient_id  TEXT NOT NULL,           -- committee id, or candidate id for grp = pac
+    name          TEXT NOT NULL,
+    kind          TEXT NOT NULL,
+    lean          TEXT,                    -- DEM | REP
+    amount        INTEGER NOT NULL,
+    gifts         INTEGER NOT NULL,
+    PRIMARY KEY (slug, cycle, grp, recipient_id)
+) WITHOUT ROWID;
+
+-- People on the big-donor list who named the company as their employer.
+CREATE TABLE IF NOT EXISTS company_donors (
+    slug      TEXT NOT NULL,
+    cycle     INTEGER NOT NULL,
+    donor_id  TEXT NOT NULL,
+    PRIMARY KEY (slug, cycle, donor_id)
+) WITHOUT ROWID;
 """
 
 

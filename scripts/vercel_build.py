@@ -62,6 +62,10 @@ def main() -> int:
         "donors": lambda: all(
             pge("ingest", "donors", "--cycle", str(c)) for c in (cycle, cycle + 2)
         ),
+        # How people at large companies give; after donors, which it links to.
+        "companies": lambda: all(
+            pge("ingest", "companies", "--cycle", str(c)) for c in (cycle, cycle + 2)
+        ),
         "votes": lambda: all(
             pge("ingest", "votes", "--year", str(y), "--legislators-cache", ref, "--cache", votes)
             for y in range(first_year, this_year + 1)

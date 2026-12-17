@@ -467,3 +467,70 @@ export interface DonorDetailResponse {
   name: string;
   cycles: (Donor & { gifts: DonorGift[] })[];
 }
+
+// --- companies --------------------------------------------------------------
+
+export interface GivingSplit {
+  donors: number;
+  donors_dem: number; // people whose money went mostly to that side
+  donors_rep: number;
+  gifts: number;
+  to_dem: number;
+  to_rep: number;
+  to_unknown: number;
+  total: number;
+  // -1 all on the Democratic side, +1 all on the Republican side; null when
+  // there are too few donors to say. By head count for people, by dollars
+  // for a PAC.
+  lean: number | null;
+}
+
+export interface CompanyGiving {
+  people: GivingSplit; // executives + staff
+  executives: GivingSplit;
+  staff: GivingSplit;
+  pac: GivingSplit;
+}
+
+export interface Company extends CompanyGiving {
+  slug: string;
+  name: string;
+  sector: string;
+}
+
+export interface CompanyListResponse {
+  cycles: number[];
+  cycle: number | null;
+  sectors: string[];
+  companies: Company[];
+}
+
+export interface CompanyRecipient {
+  recipient_id: string;
+  name: string;
+  kind: string;
+  lean: Lean;
+  amount: number;
+  gifts: number;
+}
+
+export interface CompanyCycle extends CompanyGiving {
+  cycle: number;
+  recipients: { exec: CompanyRecipient[]; staff: CompanyRecipient[]; pac: CompanyRecipient[] };
+  big_donors: {
+    donor_id: string;
+    name: string;
+    occupation: string | null;
+    total: number;
+    to_dem: number;
+    to_rep: number;
+    to_unknown: number;
+  }[];
+}
+
+export interface CompanyDetailResponse {
+  slug: string;
+  name: string;
+  sector: string;
+  cycles: CompanyCycle[];
+}

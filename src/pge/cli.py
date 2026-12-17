@@ -408,6 +408,75 @@ def extract_donors_cmd(
     )
 
 
+@ingest_app.command("companies")
+def ingest_companies_cmd(
+    cycle: Annotated[
+        int, typer.Option("--cycle", help="Even year ending the two-year cycle, e.g. 2024.")
+    ],
+    seed_dir: Annotated[
+        Path, typer.Option("--seeds", help="Directory holding the committed extracts.")
+    ] = Path("seeds/companies"),
+    path: PathOpt = DEFAULT_DB_PATH,
+) -> None:
+    """Load how people at large companies gave, from the extract committed
+    under seeds/companies. Run `pge ingest donors` first so that big donors
+    are linked to their employers."""
+    from pge.sources.companies import ingest as companies_ingest
+
+    if not (seed_dir / f"company_totals_{cycle}.csv").exists():
+        typer.echo(f"no extract for {cycle}; run `pge extract companies --cycle {cycle}`", err=True)
+        raise typer.Exit(code=1)
+    init_db(path)
+    with GraphDB.open(path) as db:
+        result = companies_ingest.ingest_cycle(
+            db, cycle, seed_dir, seed_dir / "companies.csv"
+        )
+    typer.echo(json.dumps(result, sort_keys=True))
+
+
+@extract_app.command("companies")
+def extract_companies_cmd(
+    cycle: Annotated[
+        int, typer.Option("--cycle", help="Even year ending the two-year cycle, e.g. 2024.")
+    ],
+    seed_dir: Annotated[
+        Path, typer.Option("--seeds", help="Where the extract is written.")
+    ] = Path("seeds/companies"),
+    cache_dir: Annotated[
+        Path, typer.Option("--cache", help="Where the downloaded FEC files are kept.")
+    ] = Path("data/fec_bulk"),
+    rows: Annotated[
+        Path | None,
+        typer.Option("--rows", help="A local copy of itcont.txt to read in place of streaming."),
+    ] = None,
+) -> None:
+    """Rebuild a cycle's company-giving extract from the FEC's bulk files.
+
+    Streams about 11 GB of individual contributions and takes several
+    minutes, so it is run by hand and the result is committed."""
+    from pge.sources.companies import extract
+    from pge.sources.companies.registry import Matcher
+    from pge.sources.donors import extract as donors_extract
+    from pge.sources.fec.bulk import PAS2_COLS, _bulk_url, _download, _iter_zip_rows
+
+    matcher = Matcher(seed_dir / "companies.csv")
+    cm_zip = _download(_bulk_url(cycle, "cm"), cache_dir)
+    cn_zip = _download(_bulk_url(cycle, "cn"), cache_dir)
+    cm = donors_extract.committees(cm_zip)
+    leans = donors_extract.committee_leans(
+        _download(_bulk_url(cycle, "oth"), cache_dir), cm, donors_extract.candidate_parties(cn_zip)
+    )
+    pas2 = _iter_zip_rows(_download(_bulk_url(cycle, "pas2"), cache_dir), "itpas2.txt", PAS2_COLS)
+    lines = rows.open("rb") if rows else donors_extract.remote_lines(cycle)
+    totals, recipients = extract.build(
+        extract.gifts_from_lines(lines), matcher, cm, leans,
+        ([r[c] for c in PAS2_COLS] for r in pas2),
+        extract.company_pacs(cm_zip, matcher), extract.candidates(cn_zip),
+    )
+    extract.write_seeds(totals, recipients, seed_dir, cycle)
+    typer.echo(json.dumps({"companies": len({t["slug"] for t in totals})}))
+
+
 @ingest_app.command("lda")
 def ingest_lda(
     year: Annotated[

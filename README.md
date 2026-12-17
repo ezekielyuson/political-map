@@ -59,6 +59,13 @@ uv run pge ingest campaigns --cycle 2026
 uv run pge ingest donors --cycle 2024
 uv run pge ingest donors --cycle 2026
 
+# 4g. how the people at large companies give, and the companies' PACs.
+#     The company list and employer spellings are in
+#     seeds/companies/companies.csv; rebuild an extract with
+#     `pge extract companies --cycle 2026` (same 11 GB stream as donors).
+uv run pge ingest companies --cycle 2024
+uv run pge ingest companies --cycle 2026
+
 # 4d. presidential results by state since 1976 (no API key; MIT Election Lab, CC0)
 uv run pge ingest elections
 
