@@ -118,3 +118,51 @@ export const NODE_KINDS = [
   "Bill",
 ] as const;
 export type NodeKind = (typeof NODE_KINDS)[number];
+
+// /map/states payload
+export type PartyCounts = Record<string, number>;
+
+export interface StateSummary {
+  code: string;
+  members: number;
+  senate: PartyCounts;
+  house: PartyCounts;
+  parties: PartyCounts;
+  total_cents: number;
+}
+
+export interface DonationPeriod {
+  first: string | null;
+  last: string | null;
+}
+
+export interface MapStatesResponse {
+  states: StateSummary[];
+  donation_period: DonationPeriod;
+}
+
+// /states/{code} payload
+export interface StateMember {
+  id: string;
+  name: string;
+  state: string;
+  party: string | null;
+  chamber: "house" | "senate" | "executive" | null;
+  district: string | null;
+  total_cents: number;
+}
+
+export interface StateCompany {
+  company_id: string;
+  name: string;
+  total_cents: number;
+  recipients: number;
+}
+
+export interface StateDetailResponse {
+  code: string;
+  members: StateMember[];
+  total_cents: number;
+  companies: StateCompany[];
+  donation_period: DonationPeriod;
+}

@@ -95,6 +95,8 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                 "neighbors": "/nodes/{id}/neighbors?depth=1",
                 "paths": "/paths?from=<id>&to=<id>&max_depth=3",
                 "edges_between": "/edges-between?a=<id>&b=<id>",
+                "map_states": "/map/states",
+                "state": "/states/{code}",
             },
         }
 
@@ -227,31 +229,28 @@ def create_app(db_path: Path | None = None) -> FastAPI:
         if canonical is None:
             raise HTTPException(status_code=404, detail=f"unknown node: {node_id}")
 
-        # Two-hop subgraph from the politician.
-        sg = neighbors(db, node_id, depth=depth, edge_limit=5000)
-
-        # Index nodes/edges for traversal.
-        nodes_by_id = {n.id: n for n in sg.nodes}
-        edges = sg.edges
-
-        # Step 1: which PACs donated to this politician?
-        pol_pac_amounts: dict[str, int] = {}
-        for e in edges:
-            if e.kind != "Donation":
-                continue
-            if e.dst_id != canonical.id:
-                continue
-            pac_id = e.src_id
-            cents = int(e.attrs.get("amount_cents", 0))
-            pol_pac_amounts[pac_id] = pol_pac_amounts.get(pac_id, 0) + cents
-
-        # Step 2: which Companies are parents of those PACs?
-        pac_to_company: dict[str, str] = {}
-        for e in edges:
-            if e.kind != "BusinessPartnership":
-                continue
-            if e.dst_id in pol_pac_amounts:  # company -> pac
-                pac_to_company[e.dst_id] = e.src_id
+        # Donation -> PAC -> parent Company, by direct joins. A bounded
+        # neighborhood walk doesn't work here: each PAC donates to hundreds
+        # of politicians, so the edge cap is hit before the PAC -> Company
+        # edges are reached.
+        rows = db.conn.execute(
+            """
+            SELECT d.src_id AS pac_id, bp.src_id AS company_id,
+                   SUM(json_extract(d.payload, '$.amount_cents')) AS cents
+            FROM edges d
+            JOIN edges bp ON bp.kind = 'BusinessPartnership' AND bp.dst_id = d.src_id
+            WHERE d.kind = 'Donation' AND d.dst_id = ?
+            GROUP BY d.src_id, bp.src_id
+            """,
+            (canonical.id,),
+        ).fetchall()
+        pol_pac_amounts = {r["pac_id"]: int(r["cents"] or 0) for r in rows}
+        pac_to_company = {r["pac_id"]: r["company_id"] for r in rows}
+        nodes_by_id: dict[str, NodeView] = {}
+        for node_id_ in {*pol_pac_amounts, *pac_to_company.values()}:
+            node = get_node(db, node_id_)
+            if node is not None:
+                nodes_by_id[node_id_] = node
 
         # Step 3: aggregate by company.
         company_aggregate: dict[str, dict] = {}
@@ -315,6 +314,114 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                 "longitude": pol_attrs.get("longitude"),
             },
             "connections": connections,
+        }
+
+    def _state_members(db: GraphDB, state: str | None = None) -> list[dict]:
+        """Politicians with a state, each with their tracked-PAC donation total."""
+        sql = """
+            SELECT n.id, n.name,
+                   json_extract(n.payload, '$.state')    AS state,
+                   json_extract(n.payload, '$.party')    AS party,
+                   json_extract(n.payload, '$.chamber')  AS chamber,
+                   json_extract(n.payload, '$.district') AS district,
+                   COALESCE(d.total_cents, 0)            AS total_cents
+            FROM nodes n
+            LEFT JOIN (
+                SELECT dst_id,
+                       SUM(json_extract(payload, '$.amount_cents')) AS total_cents
+                FROM edges WHERE kind = 'Donation' GROUP BY dst_id
+            ) d ON d.dst_id = n.id
+            WHERE n.kind = 'Politician'
+              AND json_extract(n.payload, '$.state') IS NOT NULL
+        """
+        params: list[Any] = []
+        if state is not None:
+            sql += " AND json_extract(n.payload, '$.state') = ?"
+            params.append(state)
+        return [dict(r) for r in db.conn.execute(sql, params).fetchall()]
+
+    def _donation_period(db: GraphDB) -> dict:
+        row = db.conn.execute(
+            "SELECT MIN(as_of_date) AS first, MAX(as_of_date) AS last "
+            "FROM edges WHERE kind = 'Donation'"
+        ).fetchone()
+        return {"first": row["first"], "last": row["last"]}
+
+    @application.get("/map/states")
+    def map_states(db: Annotated[GraphDB, Depends(get_db)]) -> dict:
+        """Per-state rollup for the state map: delegation by chamber and
+        party, plus total donations received from tracked corporate PACs."""
+        states: dict[str, dict] = {}
+        for m in _state_members(db):
+            slot = states.setdefault(
+                m["state"],
+                {
+                    "code": m["state"],
+                    "members": 0,
+                    "senate": {},
+                    "house": {},
+                    "parties": {},
+                    "total_cents": 0,
+                },
+            )
+            party = m["party"] or "UNK"
+            slot["members"] += 1
+            slot["parties"][party] = slot["parties"].get(party, 0) + 1
+            if m["chamber"] in ("senate", "house"):
+                chamber = slot[m["chamber"]]
+                chamber[party] = chamber.get(party, 0) + 1
+            slot["total_cents"] += int(m["total_cents"])
+        return {
+            "states": sorted(states.values(), key=lambda s: s["code"]),
+            "donation_period": _donation_period(db),
+        }
+
+    @application.get("/states/{code}")
+    def read_state(code: str, db: Annotated[GraphDB, Depends(get_db)]) -> dict:
+        """One state's delegation, with each member's tracked-PAC total and
+        the companies whose PACs gave the most to the delegation."""
+        code = code.upper()
+        members = _state_members(db, code)
+        if not members:
+            raise HTTPException(status_code=404, detail=f"unknown state: {code}")
+
+        chamber_rank = {"senate": 0, "house": 1}
+
+        def district_num(m: dict) -> int:
+            try:
+                return int(m["district"])
+            except (TypeError, ValueError):
+                return 0
+
+        members.sort(
+            key=lambda m: (chamber_rank.get(m["chamber"], 2), district_num(m), m["name"])
+        )
+
+        # Donation -> PAC -> parent Company, restricted to this delegation.
+        company_rows = db.conn.execute(
+            """
+            SELECT c.id AS company_id, c.name AS name,
+                   SUM(json_extract(d.payload, '$.amount_cents')) AS total_cents,
+                   COUNT(DISTINCT d.dst_id) AS recipients
+            FROM edges d
+            JOIN nodes pol ON pol.id = d.dst_id
+            JOIN edges bp ON bp.kind = 'BusinessPartnership' AND bp.dst_id = d.src_id
+            JOIN nodes c ON c.id = bp.src_id AND c.kind = 'Company'
+            WHERE d.kind = 'Donation'
+              AND pol.kind = 'Politician'
+              AND json_extract(pol.payload, '$.state') = ?
+            GROUP BY c.id, c.name
+            ORDER BY total_cents DESC, c.name
+            """,
+            (code,),
+        ).fetchall()
+
+        return {
+            "code": code,
+            "members": members,
+            "total_cents": sum(int(m["total_cents"]) for m in members),
+            "companies": [dict(r) for r in company_rows],
+            "donation_period": _donation_period(db),
         }
 
     @application.get("/edges-between")

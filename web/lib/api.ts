@@ -9,9 +9,11 @@ import type {
   HealthResponse,
   MapConnectionsResponse,
   MapPoliticiansResponse,
+  MapStatesResponse,
   NodeListResponse,
   NodeView,
   PathsView,
+  StateDetailResponse,
   Subgraph,
 } from "./types";
 
@@ -122,6 +124,23 @@ export async function getMapConnections(
   try {
     return await jsonFetch<MapConnectionsResponse>(
       `/map/connections/${encodeURIComponent(id)}`,
+    );
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return null;
+    throw err;
+  }
+}
+
+export async function getMapStates(): Promise<MapStatesResponse> {
+  return jsonFetch<MapStatesResponse>("/map/states");
+}
+
+export async function getState(
+  code: string,
+): Promise<StateDetailResponse | null> {
+  try {
+    return await jsonFetch<StateDetailResponse>(
+      `/states/${encodeURIComponent(code)}`,
     );
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return null;

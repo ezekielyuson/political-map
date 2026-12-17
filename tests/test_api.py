@@ -339,3 +339,62 @@ def test_openapi_doc_renders(client: TestClient) -> None:
     schema = resp.json()
     assert "/nodes/{node_id}" in schema["paths"]
     assert "/paths" in schema["paths"]
+
+
+def _add_state_fixture(path: Path) -> None:
+    from pge.schema.edges import BusinessPartnershipEdge
+    from pge.schema.nodes import CompanyNode
+
+    with GraphDB.open(path) as db:
+        upsert_node(db, PoliticianNode(
+            id="pol:S1", name="Sen One", state="CA", chamber="senate", party="DEM",
+        ))
+        upsert_node(db, PoliticianNode(
+            id="pol:H2", name="Rep Two", state="CA", chamber="house", party="REP",
+            district="2",
+        ))
+        upsert_node(db, CompanyNode(id="co:acme", name="Acme"))
+        upsert_edge(db, BusinessPartnershipEdge(
+            id="e:affil", src_id="co:acme", dst_id="pac:1",
+            evidence_type="VERIFIED", source_name="fec_cm", source_id="pac1",
+            relation="parent",
+        ))
+        upsert_edge(db, DonationEdge(
+            id="e:donation-h2", src_id="pac:1", dst_id="pol:H2",
+            evidence_type="VERIFIED", source_name="fec", source_id="t2",
+            amount_cents=25000, as_of_date=date(2023, 2, 1),
+            strength="strong", confidence="high",
+        ))
+
+
+def test_map_states_rolls_up_delegation_and_money(populated_db: Path) -> None:
+    _add_state_fixture(populated_db)
+    body = TestClient(create_app(populated_db)).get("/map/states").json()
+    by_code = {s["code"]: s for s in body["states"]}
+    ca = by_code["CA"]
+    # pol:A (no chamber/party), pol:S1 and pol:H2.
+    assert ca["members"] == 3
+    assert ca["senate"] == {"DEM": 1}
+    assert ca["house"] == {"REP": 1}
+    assert ca["parties"] == {"UNK": 1, "DEM": 1, "REP": 1}
+    assert ca["total_cents"] == 75000
+    assert by_code["NY"]["total_cents"] == 0
+    assert body["donation_period"] == {"first": "2023-02-01", "last": "2024-05-01"}
+
+
+def test_read_state_lists_members_and_companies(populated_db: Path) -> None:
+    _add_state_fixture(populated_db)
+    resp = TestClient(create_app(populated_db)).get("/states/ca")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == "CA"
+    # Senators first, then House, then members with no chamber.
+    assert [m["id"] for m in body["members"]] == ["pol:S1", "pol:H2", "pol:A"]
+    assert body["total_cents"] == 75000
+    assert body["companies"] == [
+        {"company_id": "co:acme", "name": "Acme", "total_cents": 75000, "recipients": 2}
+    ]
+
+
+def test_read_state_404_for_unknown_state(client: TestClient) -> None:
+    assert client.get("/states/ZZ").status_code == 404

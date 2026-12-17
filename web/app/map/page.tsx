@@ -1,43 +1,48 @@
-import { MapView } from "@/components/map-view";
-import { getMapPoliticians } from "@/lib/api";
+import { StateMap } from "@/components/state-map";
+import { getMapStates } from "@/lib/api";
+import type { MapStatesResponse } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Map — PGE" };
 
-// Server-fetch the politicians up front so the initial paint is fast and
-// SEO-friendly. Subsequent interactions (selecting a politician, drawing
-// arcs to companies) happen client-side.
-export default async function MapPage() {
-  let politicians = [] as Awaited<
-    ReturnType<typeof getMapPoliticians>
-  >["politicians"];
+// Server-fetch the per-state rollup so the map paints with data. Selecting
+// a state or a member fetches the detail client-side.
+export default async function MapPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ state?: string }>;
+}) {
+  const { state } = await searchParams;
+  let data: MapStatesResponse | null = null;
   let error: string | null = null;
   try {
-    const res = await getMapPoliticians();
-    politicians = res.politicians;
+    data = await getMapStates();
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
   }
+  const members = data?.states.reduce((n, s) => n + s.members, 0) ?? 0;
 
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold text-ink">
-          Map of US Congress
-        </h1>
+        <h1 className="text-2xl font-semibold text-ink">Congress by state</h1>
         <p className="text-sm text-muted max-w-2xl">
-          {politicians.length} politicians shown at their state capital. Click a
-          dot to surface the corporate PACs that have donated to them — lines
-          will connect to each company&apos;s headquarters.
+          {members} members of Congress, grouped by the state they represent.
+          Select a state to see its delegation and the corporate PACs that
+          fund it.
         </p>
       </div>
 
-      {error ? (
+      {error || !data ? (
         <div className="rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-800">
           Couldn&apos;t reach the API ({error}).
         </div>
       ) : (
-        <MapView politicians={politicians} />
+        <StateMap
+          states={data.states}
+          donationPeriod={data.donation_period}
+          initialState={state?.toUpperCase() ?? null}
+        />
       )}
     </div>
   );
