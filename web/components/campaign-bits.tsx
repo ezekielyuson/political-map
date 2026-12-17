@@ -78,7 +78,7 @@ export function partyName(party: string | null): string {
   return PARTY_NAME[party ?? ""] ?? party ?? "No party listed";
 }
 
-export function CandidateLink({ c }: { c: Campaign }) {
+export function CandidateLink({ c }: { c: Pick<Campaign, "cand_id" | "name"> }) {
   return (
     <Link href={`/campaigns/${c.cand_id}`} className="font-medium">
       {c.name}
@@ -247,6 +247,43 @@ export function CampaignSummary({ c }: { c: Campaign }) {
       </div>
       <SourceBar totals={c} height={10} />
       <SourceTable totals={c} />
+    </div>
+  );
+}
+
+export function Tabs({
+  options,
+  current,
+  hrefFor,
+}: {
+  options: string[][];
+  current: string;
+  hrefFor: (value: string) => string;
+}) {
+  return (
+    <div className="inline-flex max-w-full flex-wrap rounded-md border border-slate-300 bg-white p-0.5">
+      {options.map(([value, label]) => (
+        <Link
+          key={value}
+          href={hrefFor(value)}
+          scroll={false}
+          className={`rounded px-3 py-1 no-underline ${
+            current === value ? "bg-ink text-white" : "text-ink hover:bg-slate-100"
+          }`}
+        >
+          {label}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+export function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white p-4">
+      <div className="text-xs uppercase tracking-wide text-muted">{label}</div>
+      <div className="mt-1 text-2xl font-semibold tabular-nums text-ink">{value}</div>
+      {note && <div className="mt-0.5 text-xs text-muted">{note}</div>}
     </div>
   );
 }

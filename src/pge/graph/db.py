@@ -20,7 +20,7 @@ DEFAULT_DB_PATH = Path("data/pge.db")
 
 # Bumped whenever the schema changes; ``init_db`` writes this into ``meta``
 # so we can detect mismatches before they corrupt anything.
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 _SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -202,6 +202,40 @@ CREATE TABLE IF NOT EXISTS outside_spending (
     source_url    TEXT NOT NULL,
     PRIMARY KEY (cand_id, cycle, spender_id)
 ) WITHOUT ROWID;
+
+-- Individuals who gave $1 million or more in a cycle (see
+-- pge.sources.donors). Money is in cents.
+CREATE TABLE IF NOT EXISTS donors (
+    donor_id    TEXT NOT NULL,             -- slug of last name + first name
+    cycle       INTEGER NOT NULL,
+    name        TEXT NOT NULL,
+    city        TEXT,
+    state       TEXT,
+    employer    TEXT,
+    occupation  TEXT,
+    total       INTEGER NOT NULL,
+    to_dem      INTEGER NOT NULL,          -- to committees leaning Democratic
+    to_rep      INTEGER NOT NULL,          -- to committees leaning Republican
+    to_unknown  INTEGER NOT NULL,          -- lean not established
+    committees  INTEGER NOT NULL,
+    source_url  TEXT NOT NULL,
+    PRIMARY KEY (donor_id, cycle)
+) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS donor_gifts (
+    donor_id    TEXT NOT NULL,
+    cycle       INTEGER NOT NULL,
+    cmte_id     TEXT NOT NULL,
+    cmte_name   TEXT NOT NULL,
+    cmte_kind   TEXT NOT NULL,             -- candidate | party | super_pac | pac | other
+    lean        TEXT,                      -- DEM | REP
+    lean_basis  TEXT,                      -- party | candidate | spending
+    amount      INTEGER NOT NULL,
+    gifts       INTEGER NOT NULL,
+    PRIMARY KEY (donor_id, cycle, cmte_id)
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS idx_donor_gifts_cmte ON donor_gifts(cycle, cmte_id);
 """
 
 

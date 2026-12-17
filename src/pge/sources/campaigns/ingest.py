@@ -158,11 +158,11 @@ def parse_summaries(path: Path, cycle: int) -> list[Campaign]:
     return out
 
 
-def parse_expenditures(path: Path, cycle: int) -> list[OutsideSpender]:
-    """Total spent for and against each candidate, per spender.
+def latest_expenditures(path: Path) -> list[dict]:
+    """Every independent expenditure row, counted once.
 
     Filers amend their reports, and an amendment repeats the transaction
-    under the same id. Only the latest filing of each transaction counts.
+    under the same id. Only the latest filing of each transaction is kept.
     """
     latest: dict[tuple[str, str], tuple[int, dict]] = {}
     with path.open(encoding="utf-8", errors="replace", newline="") as f:
@@ -180,9 +180,13 @@ def parse_expenditures(path: Path, cycle: int) -> list[OutsideSpender]:
             key = (spender, (row.get("tran_id") or "").strip() or f"row{n}")
             if key not in latest or filing >= latest[key][0]:
                 latest[key] = (filing, row)
+    return [row for _, row in latest.values()]
 
+
+def parse_expenditures(path: Path, cycle: int) -> list[OutsideSpender]:
+    """Total spent for and against each candidate, per spender."""
     totals: dict[tuple[str, str], list] = defaultdict(lambda: ["", 0, 0])
-    for _, row in latest.values():
+    for row in latest_expenditures(path):
         slot = totals[(row["cand_id"].strip(), row["spe_id"].strip())]
         slot[0] = (row.get("spe_nam") or "").strip() or slot[0]
         slot[1 if row["sup_opp"].strip().upper() == "S" else 2] += _cents(row.get("exp_amo"))

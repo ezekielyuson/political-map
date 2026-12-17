@@ -10,6 +10,9 @@ import type {
   CampaignDetailResponse,
   CampaignListResponse,
   CampaignOverviewResponse,
+  DonorDetailResponse,
+  DonorListResponse,
+  DonorOverviewResponse,
   StateCampaignsResponse,
   BillsResponse,
   PoliticianVotesResponse,
@@ -282,3 +285,29 @@ export async function getPoliticianCampaigns(id: string): Promise<{ campaigns: C
 }
 
 export { ApiError };
+
+export async function getDonors(
+  opts: {
+    cycle?: number;
+    q?: string;
+    state?: string;
+    lean?: string;
+    sort?: string;
+    limit?: number;
+    offset?: number;
+  } = {},
+): Promise<DonorListResponse> {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(opts)) {
+    if (v !== undefined && v !== "") params.set(k, String(v));
+  }
+  return jsonFetch<DonorListResponse>(`/donors?${params.toString()}`);
+}
+
+export async function getDonorOverview(cycle?: number): Promise<DonorOverviewResponse> {
+  return jsonFetch<DonorOverviewResponse>(`/donors/overview${cycle ? `?cycle=${cycle}` : ""}`);
+}
+
+export async function getDonor(id: string): Promise<DonorDetailResponse | null> {
+  return orNull<DonorDetailResponse>(`/donors/${encodeURIComponent(id)}`);
+}

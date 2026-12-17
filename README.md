@@ -52,6 +52,13 @@ uv run pge ingest officials
 uv run pge ingest campaigns --cycle 2024
 uv run pge ingest campaigns --cycle 2026
 
+# 4f. the biggest individual donors: people who gave $1 million or more in
+#     a cycle. Loads the extract committed under seeds/donors; rebuild one
+#     with `pge extract donors --cycle 2026` (streams ~11 GB from the FEC,
+#     several minutes).
+uv run pge ingest donors --cycle 2024
+uv run pge ingest donors --cycle 2026
+
 # 4d. presidential results by state since 1976 (no API key; MIT Election Lab, CC0)
 uv run pge ingest elections
 

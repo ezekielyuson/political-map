@@ -58,6 +58,9 @@ RUN mkdir -p /app/data/ref /app/data/fec_bulk && \
      uv run pge ingest campaigns --cycle 2026 --path /app/data/pge.db \
         --legislators-cache /app/data/ref --cache /app/data/fec_bulk \
      || echo "[build] campaigns ingest failed; continuing without campaign finance") && \
+    (uv run pge ingest donors --cycle 2024 --path /app/data/pge.db && \
+     uv run pge ingest donors --cycle 2026 --path /app/data/pge.db \
+     || echo "[build] donors ingest failed; continuing without big donors") && \
     (uv run pge ingest elections --path /app/data/pge.db --cache /app/data/elections \
      || echo "[build] elections ingest failed; continuing without presidential history") && \
     rm -rf /app/data/fec_bulk /app/data/votes /app/data/openstates /app/data/elections

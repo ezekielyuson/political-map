@@ -31,6 +31,10 @@ db_app = typer.Typer(no_args_is_help=True, help="Database lifecycle and inspecti
 ingest_app = typer.Typer(no_args_is_help=True, help="Pull data from a source into the graph.")
 app.add_typer(db_app, name="db")
 app.add_typer(ingest_app, name="ingest")
+extract_app = typer.Typer(
+    no_args_is_help=True, help="Rebuild the committed extracts under seeds/ (slow, run by hand)."
+)
+app.add_typer(extract_app, name="extract")
 
 PathOpt = Annotated[
     Path,
@@ -337,6 +341,71 @@ def ingest_campaigns_cmd(
             db, cycle, dict(index.fec_to_bioguide), cache_dir
         )
     typer.echo(json.dumps(result, sort_keys=True))
+
+
+@ingest_app.command("donors")
+def ingest_donors_cmd(
+    cycle: Annotated[
+        int, typer.Option("--cycle", help="Even year ending the two-year cycle, e.g. 2024.")
+    ],
+    seed_dir: Annotated[
+        Path, typer.Option("--seeds", help="Directory holding the committed donor extracts.")
+    ] = Path("seeds/donors"),
+    path: PathOpt = DEFAULT_DB_PATH,
+) -> None:
+    """Load the people who gave $1 million or more in a cycle from the
+    extract committed under seeds/donors (built by `pge extract donors`)."""
+    from pge.sources.donors import ingest as donors_ingest
+
+    seed = donors_ingest.seed_path(cycle, seed_dir)
+    if not seed.exists():
+        typer.echo(f"no extract at {seed}; run `pge extract donors --cycle {cycle}`", err=True)
+        raise typer.Exit(code=1)
+    init_db(path)
+    with GraphDB.open(path) as db:
+        result = donors_ingest.ingest_cycle(db, cycle, seed)
+    typer.echo(json.dumps(result, sort_keys=True))
+
+
+@extract_app.command("donors")
+def extract_donors_cmd(
+    cycle: Annotated[
+        int, typer.Option("--cycle", help="Even year ending the two-year cycle, e.g. 2024.")
+    ],
+    seed_dir: Annotated[
+        Path, typer.Option("--seeds", help="Where the extract is written.")
+    ] = Path("seeds/donors"),
+    cache_dir: Annotated[
+        Path, typer.Option("--cache", help="Where the downloaded FEC files are kept.")
+    ] = Path("data/fec_bulk"),
+    rows: Annotated[
+        Path | None,
+        typer.Option(
+            "--rows",
+            help="A local copy of itcont.txt (or a pre-filtered part of it) to read "
+            "in place of streaming the 4 GB archive.",
+        ),
+    ] = None,
+) -> None:
+    """Rebuild a cycle's big-donor extract from the FEC's bulk files.
+
+    Streams about 11 GB of individual contributions and takes several
+    minutes, so it is run by hand and the result is committed."""
+    from pge.sources.donors import extract
+    from pge.sources.donors.ingest import seed_path
+    from pge.sources.fec.bulk import _bulk_url, _download
+
+    cm = extract.committees(_download(_bulk_url(cycle, "cm"), cache_dir))
+    parties = extract.candidate_parties(_download(_bulk_url(cycle, "cn"), cache_dir))
+    leans = extract.committee_leans(_download(_bulk_url(cycle, "oth"), cache_dir), cm, parties)
+    lines = rows.open("rb") if rows else extract.remote_lines(cycle)
+    result = extract.build(extract.large_gifts(lines), cm, leans)
+    out = extract.write_seed(result, seed_path(cycle, seed_dir))
+    typer.echo(
+        json.dumps(
+            {"donors": len({r["donor_key"] for r in result}), "rows": len(result), "path": str(out)}
+        )
+    )
 
 
 @ingest_app.command("lda")

@@ -398,3 +398,72 @@ export interface StateCampaignsResponse {
   outside?: number;
   campaigns: Campaign[];
 }
+
+// --- big donors -------------------------------------------------------------
+
+export type Lean = "DEM" | "REP" | null;
+
+export interface Donor {
+  donor_id: string;
+  cycle: number;
+  name: string;
+  city: string | null;
+  state: string | null;
+  employer: string | null;
+  occupation: string | null;
+  total: number; // cents, like all money here
+  to_dem: number;
+  to_rep: number;
+  to_unknown: number;
+  committees: number;
+  source_url: string;
+}
+
+export interface DonorListResponse {
+  cycles: number[];
+  cycle: number | null;
+  total: number;
+  donors: Donor[];
+}
+
+export interface DonorCommittee {
+  cmte_id: string;
+  cmte_name: string;
+  cmte_kind: "candidate" | "party" | "super_pac" | "pac" | "other";
+  lean: Lean;
+  lean_basis: "party" | "candidate" | "spending" | null;
+  amount: number;
+}
+
+export interface DonorOverviewResponse {
+  cycles: number[];
+  cycle: number | null;
+  totals: {
+    donors: number;
+    total: number;
+    to_dem: number;
+    to_rep: number;
+    to_unknown: number;
+  } | null;
+  committees: (DonorCommittee & { donors: number })[];
+}
+
+export interface DonorGift extends DonorCommittee {
+  gifts: number;
+  backed: {
+    cand_id: string;
+    name: string;
+    party: string | null;
+    office: "H" | "S";
+    state: string;
+    district: string | null;
+    support: number;
+    oppose: number;
+  }[];
+}
+
+export interface DonorDetailResponse {
+  donor_id: string;
+  name: string;
+  cycles: (Donor & { gifts: DonorGift[] })[];
+}
