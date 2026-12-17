@@ -34,6 +34,8 @@ RUN uv sync --frozen --no-dev
 #      us real Donation edges from major corporate PACs to those politicians.
 #    - roll-call votes (~1,700 small XML files) from clerk.house.gov and
 #      www.senate.gov -- gives us every member's vote for the 119th Congress.
+#    - the Open States people archive (~20 MB) from github.com -- governors,
+#      statewide officers, state legislators and mayors.
 # If the build is offline, this step fails loudly. Comment out the second
 # RUN if you want a politicians-only deploy.
 RUN mkdir -p /app/data/ref /app/data/fec_bulk && \
@@ -49,7 +51,9 @@ RUN mkdir -p /app/data/ref /app/data/fec_bulk && \
      uv run pge ingest votes --year 2026 --path /app/data/pge.db \
         --legislators-cache /app/data/ref --cache /app/data/votes \
      || echo "[build] votes ingest failed; continuing without roll-call votes") && \
-    rm -rf /app/data/fec_bulk /app/data/votes
+    (uv run pge ingest officials --path /app/data/pge.db --cache /app/data/openstates \
+     || echo "[build] officials ingest failed; continuing without state/local officials") && \
+    rm -rf /app/data/fec_bulk /app/data/votes /app/data/openstates
 
 COPY scripts/entrypoint.sh /app/scripts/entrypoint.sh
 RUN chmod +x /app/scripts/entrypoint.sh

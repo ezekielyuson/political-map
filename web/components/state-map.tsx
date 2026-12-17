@@ -2,7 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { getMapConnections, getState, getStateVotes } from "@/lib/api";
+import {
+  getMapConnections,
+  getState,
+  getStateOfficials,
+  getStateVotes,
+} from "@/lib/api";
 import { PositionTally, formatDate } from "@/components/vote-bits";
 import { OFF_MAP_CODES, STATE_NAME } from "@/lib/states";
 import {
@@ -15,9 +20,11 @@ import {
 import type {
   DonationPeriod,
   MapConnectionsResponse,
+  Official,
   PartyCounts,
   StateDetailResponse,
   StateMember,
+  StateOfficialsResponse,
   StateSummary,
   StateVote,
 } from "@/lib/types";
@@ -46,7 +53,34 @@ const PARTY_BINS = [
 // Sequential: one hue, light to dark.
 const MONEY_RAMP = ["#fde6d0", "#f9c08f", "#f0964f", "#d96d1c", "#a34a08"];
 
-type Mode = "party" | "money";
+type Mode = "party" | "governor" | "money";
+
+// Categorical: the governor's party.
+const GOVERNOR_COLOR: Record<string, string> = {
+  DEM: "#1b64be",
+  REP: "#c9302f",
+};
+const GOVERNOR_OTHER = "#7c3aed";
+
+const OFFICE_LABEL: Record<string, string> = {
+  governor: "Governor",
+  lt_governor: "Lieutenant Governor",
+  attorney_general: "Attorney General",
+  secretary_of_state: "Secretary of State",
+  chief_election_officer: "Chief Election Officer",
+  treasurer: "Treasurer",
+  auditor: "Auditor",
+  state_upper: "State Senate",
+  state_lower: "State House",
+  state_legislature: "Legislature",
+};
+
+function partyName(party: string | null): string {
+  if (!party) return "no party listed";
+  return (
+    { DEM: "Democrat", REP: "Republican", IND: "Independent" }[party] ?? party
+  );
+}
 
 function dollars(cents: number): string {
   return (
@@ -105,6 +139,7 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
   const [detail, setDetail] = useState<StateDetailResponse | null>(null);
   const [detailError, setDetailError] = useState(false);
   const [stateVotes, setStateVotes] = useState<StateVote[] | null>(null);
+  const [officials, setOfficials] = useState<StateOfficialsResponse | null>(null);
   const [member, setMember] = useState<StateMember | null>(null);
   const [connections, setConnections] = useState<MapConnectionsResponse | null>(
     null,
@@ -128,6 +163,11 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
   function fill(code: string): string {
     const s = byCode.get(code);
     if (!s) return NO_DATA;
+    if (mode === "governor") {
+      const party = s.governor?.party;
+      if (!party) return NO_DATA;
+      return GOVERNOR_COLOR[party] ?? GOVERNOR_OTHER;
+    }
     if (mode === "party") {
       const share = demShare(s);
       if (share === null) return NO_DATA;
@@ -143,8 +183,12 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
     setDetailError(false);
     setMember(null);
     setStateVotes(null);
+    setOfficials(null);
     if (!selected) return;
     let cancelled = false;
+    getStateOfficials(selected)
+      .then((res) => !cancelled && setOfficials(res))
+      .catch(() => undefined);
     getStateVotes(selected, 6)
       .then((res) => !cancelled && setStateVotes(res?.votes ?? []))
       .catch(() => !cancelled && setStateVotes([]));
@@ -217,6 +261,7 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
           {(
             [
               ["party", "Delegation party"],
+              ["governor", "Governor"],
               ["money", "Corporate PAC money"],
             ] as [Mode, string][]
           ).map(([m, label]) => (
@@ -326,6 +371,18 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
                 </div>
                 {hovered ? (
                   <dl className="mt-1 space-y-0.5 text-muted">
+                    {hovered.governor && (
+                      <div>
+                        Governor:{" "}
+                        <span className="text-ink">
+                          {hovered.governor.name} (
+                          {PARTY_LABEL[hovered.governor.party ?? ""] ??
+                            hovered.governor.party ??
+                            "?"}
+                          )
+                        </span>
+                      </div>
+                    )}
                     <div>
                       Senate: <span className="text-ink">{partyBreakdown(hovered.senate) || "none"}</span>
                     </div>
@@ -379,6 +436,7 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
           summary={selected ? byCode.get(selected) ?? null : null}
           detail={detail}
           votes={stateVotes}
+          officials={officials}
           error={detailError}
           period={period}
           member={member}
@@ -443,7 +501,13 @@ function Legend({
   period: string;
 }) {
   const items =
-    mode === "party"
+    mode === "governor"
+      ? [
+          { color: GOVERNOR_COLOR.DEM, label: "Democrat" },
+          { color: GOVERNOR_COLOR.REP, label: "Republican" },
+          { color: GOVERNOR_OTHER, label: "Other party" },
+        ]
+      : mode === "party"
       ? [...PARTY_BINS].reverse().map((b) => ({ color: b.color, label: b.label }))
       : moneyBreaks.length === 0
         ? []
@@ -459,8 +523,10 @@ function Legend({
   return (
     <div className="space-y-1.5 text-xs text-muted">
       <div>
-        {mode === "party"
-          ? "Share of each state's House and Senate members, by party"
+        {mode === "governor"
+          ? "Party of each state's governor"
+          : mode === "party"
+          ? "Share of each state's members of Congress, by party"
           : `Donations from tracked corporate PACs per member of Congress, ${period}`}
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
@@ -509,6 +575,7 @@ function StatePanel({
   summary,
   detail,
   votes,
+  officials,
   error,
   period,
   member,
@@ -519,6 +586,7 @@ function StatePanel({
   summary: StateSummary | null;
   detail: StateDetailResponse | null;
   votes: StateVote[] | null;
+  officials: StateOfficialsResponse | null;
   error: boolean;
   period: string;
   member: StateMember | null;
@@ -542,8 +610,8 @@ function StatePanel({
           {STATE_NAME[code] ?? code}
         </h2>
         <p className="text-xs text-muted">
-          {senate} {senate === 1 ? "senator" : "senators"} · {house}{" "}
-          {house === 1 ? "House member" : "House members"}
+          In Congress: {senate} {senate === 1 ? "senator" : "senators"} ·{" "}
+          {house} {house === 1 ? "House member" : "House members"}
         </p>
       </div>
 
@@ -551,7 +619,7 @@ function StatePanel({
         {senate > 0 && (
           <div>
             <div className="mb-1 flex justify-between text-xs">
-              <span className="text-muted">Senate</span>
+              <span className="text-muted">U.S. Senate</span>
               <span>{partyBreakdown(summary.senate)}</span>
             </div>
             <PartyBar counts={summary.senate} />
@@ -560,13 +628,19 @@ function StatePanel({
         {house > 0 && (
           <div>
             <div className="mb-1 flex justify-between text-xs">
-              <span className="text-muted">House</span>
+              <span className="text-muted">U.S. House</span>
               <span>{partyBreakdown(summary.house)}</span>
             </div>
             <PartyBar counts={summary.house} />
           </div>
         )}
       </div>
+
+      {officials && <StateGovernment officials={officials} />}
+
+      <h3 className="!mb-0 border-t border-slate-200 pt-4 text-xs font-medium uppercase tracking-wide text-muted">
+        In Congress
+      </h3>
 
       <div>
         <div className="text-2xl font-semibold tabular-nums text-ink">
@@ -712,5 +786,89 @@ function StatePanel({
         </section>
       )}
     </aside>
+  );
+}
+
+function OfficialLine({ person, label }: { person: Official; label: string }) {
+  return (
+    <div className="flex items-start gap-2">
+      <span
+        className="mt-1.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+        style={{ backgroundColor: PARTY_COLOR[person.party ?? ""] ?? "#94a3b8" }}
+      />
+      <div className="min-w-0">
+        <Link href={`/nodes/${encodeURIComponent(person.id)}`}>{person.name}</Link>
+        <div className="text-xs text-muted">
+          {label} · {partyName(person.party)}
+          {!person.term_current && person.term_end && (
+            <> · listed term ended {formatDate(person.term_end)}</>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StateGovernment({ officials }: { officials: StateOfficialsResponse }) {
+  const [allMayors, setAllMayors] = useState(false);
+  const { governor, executives, legislature, mayors } = officials;
+  const chambers = Object.entries(legislature) as [string, PartyCounts][];
+  if (!governor && executives.length === 0 && chambers.length === 0 && mayors.length === 0) {
+    return null;
+  }
+  const shownMayors = allMayors ? mayors : mayors.slice(0, 6);
+  return (
+    <section className="space-y-3 border-t border-slate-200 pt-4">
+      <h3 className="text-xs font-medium uppercase tracking-wide text-muted">
+        State government
+      </h3>
+      {governor && <OfficialLine person={governor} label="Governor" />}
+      {executives.map((e) => (
+        <OfficialLine key={e.id} person={e} label={OFFICE_LABEL[e.office] ?? e.office} />
+      ))}
+      {chambers.map(([office, counts]) => (
+        <div key={office}>
+          <div className="mb-1 flex justify-between gap-2 text-xs">
+            <span className="text-muted">{OFFICE_LABEL[office] ?? office}</span>
+            <span>{partyBreakdown(counts)}</span>
+          </div>
+          <PartyBar counts={counts} />
+        </div>
+      ))}
+
+      {mayors.length > 0 && (
+        <div>
+          <h3 className="mb-1.5 mt-4 text-xs font-medium uppercase tracking-wide text-muted">
+            Mayors ({mayors.length})
+          </h3>
+          <ul className="space-y-1">
+            {shownMayors.map((m) => (
+              <li key={m.id} className="flex justify-between gap-2">
+                <span className="min-w-0 truncate">
+                  <span className="text-muted">{m.jurisdiction ?? "?"}: </span>
+                  <Link href={`/nodes/${encodeURIComponent(m.id)}`}>{m.name}</Link>
+                </span>
+                <span className="shrink-0 text-xs text-muted">
+                  {m.party
+                    ? (PARTY_LABEL[m.party] ?? m.party)
+                    : ""}
+                  {!m.term_current && m.term_end
+                    ? ` term to ${m.term_end.slice(0, 4)}`
+                    : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {mayors.length > 6 && (
+            <button
+              className="mt-1.5 text-xs underline"
+              onClick={() => setAllMayors(!allMayors)}
+            >
+              {allMayors ? "Show fewer" : `Show all ${mayors.length}`}
+            </button>
+          )}
+        </div>
+      )}
+    </section>
   );
 }

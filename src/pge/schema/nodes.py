@@ -58,6 +58,16 @@ class PoliticianNode(_NodeBase):
     latitude: float | None = None
     longitude: float | None = None
     district: str | None = None
+    # Non-federal officials (governors, state legislators, mayors). ``level``
+    # is None for nodes written before it existed; treat that as federal.
+    level: Literal["federal", "state", "local", None] = None
+    office: str | None = Field(
+        None, description="e.g. 'governor', 'state_upper', 'mayor'. None for Congress."
+    )
+    jurisdiction: str | None = Field(None, description="City name, for local offices.")
+    term_start: date | None = None
+    term_end: date | None = None
+    source_url: str | None = None
 
 
 class PoliticalPartyNode(_NodeBase):

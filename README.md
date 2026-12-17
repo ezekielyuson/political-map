@@ -10,6 +10,8 @@ and confidence — no inferred causation, no invented links.
   its own subpackage with `fetch` / `parse` / `to_graph` separation.
 - **Tracks votes**: every House and Senate roll call, with each member's
   position, served as per-bill, per-member and per-state views.
+- **Covers state and local office**: governors, statewide officers, state
+  legislators and mayors from the Open States people dataset.
 - **Stores** as typed nodes + edges in SQLite (Postgres-portable schema).
 - **Resolves** the same person across sources via an explicit alias table
   (e.g. an FEC candidate id and a Congress.gov bioguide id collapse to one
@@ -41,6 +43,9 @@ uv run pge ingest lda      --year 2024 --period q2
 # 4b. roll-call votes (no API key; House Clerk + Senate XML)
 uv run pge ingest congress --entity bootstrap   # members + Senate id mapping
 uv run pge ingest votes --year 2026
+
+# 4c. governors, state legislators and mayors (no API key; Open States, CC0)
+uv run pge ingest officials
 
 # 5. resolve cross-source duplicates
 uv run pge ingest congress --entity resolve   # bioguide <-> FEC ids

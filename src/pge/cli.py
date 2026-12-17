@@ -260,6 +260,33 @@ def ingest_votes(
     typer.echo(json.dumps(result, sort_keys=True))
 
 
+@ingest_app.command("officials")
+def ingest_officials_cmd(
+    source: Annotated[
+        Path | None,
+        typer.Option(
+            "--source",
+            help="A local checkout of github.com/openstates/people. Omit to download it.",
+        ),
+    ] = None,
+    cache_dir: Annotated[
+        Path, typer.Option("--cache", help="Where a downloaded copy is unpacked.")
+    ] = Path("data/openstates"),
+    path: PathOpt = DEFAULT_DB_PATH,
+) -> None:
+    """Load governors, statewide officers, state legislators and mayors
+    from the Open States people dataset (CC0). No API key."""
+    from pge.sources.openstates import ingest as os_ingest
+
+    if not path.exists():
+        typer.echo(f"no database at {path}; run `pge db init` first", err=True)
+        raise typer.Exit(code=1)
+    root = source or os_ingest.download(cache_dir)
+    with GraphDB.open(path) as db:
+        result = os_ingest.ingest_officials(db, root)
+    typer.echo(json.dumps(result, sort_keys=True))
+
+
 @ingest_app.command("lda")
 def ingest_lda(
     year: Annotated[

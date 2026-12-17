@@ -20,16 +20,15 @@ export default async function MapPage({
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
   }
-  const members = data?.states.reduce((n, s) => n + s.members, 0) ?? 0;
 
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold text-ink">Congress by state</h1>
+        <h1 className="text-2xl font-semibold text-ink">US politics by state</h1>
         <p className="text-sm text-muted max-w-2xl">
-          {members} members of Congress, grouped by the state they represent.
-          Select a state to see its delegation and the corporate PACs that
-          fund it.
+          Select a state to see who governs and represents it: the governor,
+          state legislature and mayors, its members of Congress and how they
+          vote, and the corporate PACs that fund them.
         </p>
       </div>
 

@@ -129,6 +129,7 @@ export interface StateSummary {
   house: PartyCounts;
   parties: PartyCounts;
   total_cents: number;
+  governor: Official | null;
 }
 
 export interface DonationPeriod {
@@ -252,4 +253,31 @@ export interface StateVote extends RollCall {
 export interface StateVotesResponse {
   code: string;
   votes: StateVote[];
+}
+
+// State and local officials
+export interface Official {
+  id: string;
+  name: string;
+  state: string;
+  party: string | null;
+  level: "state" | "local";
+  office: string;
+  jurisdiction: string | null;
+  district: string | null;
+  term_start: string | null;
+  term_end: string | null;
+  // False when the listed term has ended and the source has not been
+  // updated with who holds the office now.
+  term_current: boolean;
+}
+
+export interface StateOfficialsResponse {
+  code: string;
+  governor: Official | null;
+  executives: Official[];
+  legislature: Partial<
+    Record<"state_upper" | "state_lower" | "state_legislature", PartyCounts>
+  >;
+  mayors: Official[];
 }

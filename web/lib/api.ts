@@ -7,6 +7,7 @@
 import type {
   BillsResponse,
   PoliticianVotesResponse,
+  StateOfficialsResponse,
   StateVotesResponse,
   VoteCategory,
   VoteDetailResponse,
@@ -211,6 +212,14 @@ export async function getStateVotes(
 ): Promise<StateVotesResponse | null> {
   return orNull<StateVotesResponse>(
     `/states/${encodeURIComponent(code)}/votes?limit=${limit}`,
+  );
+}
+
+export async function getStateOfficials(
+  code: string,
+): Promise<StateOfficialsResponse | null> {
+  return orNull<StateOfficialsResponse>(
+    `/states/${encodeURIComponent(code)}/officials`,
   );
 }
 

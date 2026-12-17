@@ -23,6 +23,7 @@ a query parameter and 422s every request.
 import json
 import os
 from collections.abc import Iterator
+from datetime import date
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -98,6 +99,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                 "map_states": "/map/states",
                 "state": "/states/{code}",
                 "state_votes": "/states/{code}/votes",
+                "state_officials": "/states/{code}/officials",
                 "votes": "/votes?chamber=&category=&measure=",
                 "vote": "/votes/{id}",
                 "bills": "/bills",
@@ -338,6 +340,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             ) d ON d.dst_id = n.id
             WHERE n.kind = 'Politician'
               AND json_extract(n.payload, '$.state') IS NOT NULL
+              AND COALESCE(json_extract(n.payload, '$.level'), 'federal') = 'federal'
         """
         params: list[Any] = []
         if state is not None:
@@ -351,6 +354,45 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             "FROM edges WHERE kind = 'Donation'"
         ).fetchone()
         return {"first": row["first"], "last": row["last"]}
+
+    def _officials(db: GraphDB, state: str | None = None, office: str | None = None) -> list[dict]:
+        """State and local officials, with whether their listed term covers today."""
+        sql = """
+            SELECT id, name,
+                   json_extract(payload, '$.state')        AS state,
+                   json_extract(payload, '$.party')        AS party,
+                   json_extract(payload, '$.level')        AS level,
+                   json_extract(payload, '$.office')       AS office,
+                   json_extract(payload, '$.jurisdiction') AS jurisdiction,
+                   json_extract(payload, '$.district')     AS district,
+                   json_extract(payload, '$.term_start')   AS term_start,
+                   json_extract(payload, '$.term_end')     AS term_end
+            FROM nodes
+            WHERE kind = 'Politician'
+              AND json_extract(payload, '$.level') IN ('state', 'local')
+        """
+        params: list[Any] = []
+        if state is not None:
+            sql += " AND json_extract(payload, '$.state') = ?"
+            params.append(state)
+        if office is not None:
+            sql += " AND json_extract(payload, '$.office') = ?"
+            params.append(office)
+        today = date.today().isoformat()
+        out = []
+        for r in db.conn.execute(sql, params):
+            row = dict(r)
+            row["term_current"] = (row["term_start"] is None or row["term_start"] <= today) and (
+                row["term_end"] is None or row["term_end"] >= today
+            )
+            out.append(row)
+        return out
+
+    def _pick_governor(governors: list[dict]) -> dict | None:
+        """The sitting governor, else the one whose listed term ended last."""
+        if not governors:
+            return None
+        return max(governors, key=lambda g: (g["term_current"], g["term_end"] or "9999"))
 
     @application.get("/map/states")
     def map_states(db: Annotated[GraphDB, Depends(get_db)]) -> dict:
@@ -376,9 +418,57 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                 chamber = slot[m["chamber"]]
                 chamber[party] = chamber.get(party, 0) + 1
             slot["total_cents"] += int(m["total_cents"])
+        governors: dict[str, list[dict]] = {}
+        for g in _officials(db, office="governor"):
+            governors.setdefault(g["state"], []).append(g)
+        for code, slot in states.items():
+            slot["governor"] = _pick_governor(governors.get(code, []))
         return {
             "states": sorted(states.values(), key=lambda s: s["code"]),
             "donation_period": _donation_period(db),
+        }
+
+    @application.get("/states/{code}/officials")
+    def state_officials(code: str, db: Annotated[GraphDB, Depends(get_db)]) -> dict:
+        """A state's governor, other statewide officers, the party split of
+        its legislature, and its mayors."""
+        code = code.upper()
+        people = _officials(db, code)
+        by_office: dict[str, list[dict]] = {}
+        for person in people:
+            by_office.setdefault(person["office"], []).append(person)
+
+        def party_counts(office: str) -> dict[str, int]:
+            counts: dict[str, int] = {}
+            for person in by_office.get(office, []):
+                if person["term_current"]:
+                    party = person["party"] or "UNK"
+                    counts[party] = counts.get(party, 0) + 1
+            return counts
+
+        executive_order = [
+            "lt_governor", "attorney_general", "secretary_of_state",
+            "chief_election_officer", "treasurer", "auditor",
+        ]
+        executives = [
+            person
+            for office in executive_order
+            for person in sorted(by_office.get(office, []), key=lambda x: x["name"])
+            if person["term_current"]
+        ]
+        return {
+            "code": code,
+            "governor": _pick_governor(by_office.get("governor", [])),
+            "executives": executives,
+            "legislature": {
+                office: party_counts(office)
+                for office in ("state_upper", "state_lower", "state_legislature")
+                if by_office.get(office)
+            },
+            "mayors": sorted(
+                by_office.get("mayor", []),
+                key=lambda m: (not m["term_current"], m["jurisdiction"] or "", m["name"]),
+            ),
         }
 
     @application.get("/states/{code}")
@@ -414,6 +504,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             JOIN nodes c ON c.id = bp.src_id AND c.kind = 'Company'
             WHERE d.kind = 'Donation'
               AND pol.kind = 'Politician'
+              AND COALESCE(json_extract(pol.payload, '$.level'), 'federal') = 'federal'
               AND json_extract(pol.payload, '$.state') = ?
             GROUP BY c.id, c.name
             ORDER BY total_cents DESC, c.name
