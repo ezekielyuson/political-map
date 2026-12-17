@@ -22,6 +22,8 @@ import type {
   MapConnectionsResponse,
   Official,
   PartyCounts,
+  PresidentialResponse,
+  PresidentialResult,
   StateDetailResponse,
   StateMember,
   StateOfficialsResponse,
@@ -53,7 +55,39 @@ const PARTY_BINS = [
 // Sequential: one hue, light to dark.
 const MONEY_RAMP = ["#fde6d0", "#f9c08f", "#f0964f", "#d96d1c", "#a34a08"];
 
-type Mode = "party" | "governor" | "money";
+type Mode = "party" | "governor" | "president" | "shift" | "money";
+
+// Diverging, three steps per arm. The lightest step still carries the
+// winner's hue: a state won by a point was still won.
+const MARGIN_BINS = [
+  { min: 15, color: "#1b64be", label: "D +15 or more" },
+  { min: 5, color: "#6aabf1", label: "D +5 to 15" },
+  { min: 0, color: "#cce3fd", label: "D under 5" },
+  { min: -5, color: "#f8d4d3", label: "R under 5" },
+  { min: -15, color: "#e98584", label: "R +5 to 15" },
+  { min: -Infinity, color: "#c9302f", label: "R +15 or more" },
+];
+// Diverging around no change.
+const SHIFT_BINS = [
+  { min: 10, color: "#1b64be", label: "10+ toward Democrats" },
+  { min: 3, color: "#84b9f3", label: "3 to 10 toward Democrats" },
+  { min: -3, color: "#e2e2e2", label: "Under 3 either way" },
+  { min: -10, color: "#f0a3a3", label: "3 to 10 toward Republicans" },
+  { min: -Infinity, color: "#c9302f", label: "10+ toward Republicans" },
+];
+
+// "D +3.2" / "R +12.0" from a signed margin.
+export function marginLabel(margin: number | null): string {
+  if (margin === null) return "no result";
+  if (margin === 0) return "Even";
+  return `${margin > 0 ? "D" : "R"} +${Math.abs(margin).toFixed(1)}`;
+}
+
+function lastName(name: string | null): string {
+  if (!name) return "?";
+  const parts = name.replace(/,? (Jr|Sr|II|III)\.?$/i, "").split(" ");
+  return parts[parts.length - 1];
+}
 
 // Categorical: the governor's party.
 const GOVERNOR_COLOR: Record<string, string> = {
@@ -122,9 +156,19 @@ interface Props {
   states: StateSummary[];
   donationPeriod: DonationPeriod;
   initialState?: string | null;
+  elections?: PresidentialResponse | null;
 }
 
-export function StateMap({ states, donationPeriod, initialState }: Props) {
+export function StateMap({
+  states,
+  donationPeriod,
+  initialState,
+  elections = null,
+}: Props) {
+  const years = elections?.years ?? [];
+  const [year, setYear] = useState<number>(years[years.length - 1] ?? 0);
+  const resultFor = (code: string, y: number = year): PresidentialResult | null =>
+    elections?.states[code]?.find((r) => r.year === y) ?? null;
   const byCode = useMemo(
     () => new Map(states.map((s) => [s.code, s])),
     [states],
@@ -145,6 +189,10 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
     null,
   );
 
+  useEffect(() => {
+    if (mode === "shift" && years.length > 1 && year === years[0]) setYear(years[1]);
+  }, [mode, year, years]);
+
   // Money bins: quintiles of per-member dollars across states with any.
   const moneyBreaks = useMemo(() => {
     const vals = states
@@ -161,6 +209,13 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
   }, [states]);
 
   function fill(code: string): string {
+    if (mode === "president" || mode === "shift") {
+      const r = resultFor(code);
+      const v = mode === "president" ? r?.margin : r?.shift;
+      if (v === null || v === undefined) return NO_DATA;
+      const bins = mode === "president" ? MARGIN_BINS : SHIFT_BINS;
+      return bins.find((b) => v >= b.min)!.color;
+    }
     const s = byCode.get(code);
     if (!s) return NO_DATA;
     if (mode === "governor") {
@@ -257,11 +312,17 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <span className="text-muted">Color states by</span>
-        <div className="inline-flex rounded-md border border-slate-300 bg-white p-0.5">
+        <div className="inline-flex max-w-full flex-wrap rounded-md border border-slate-300 bg-white p-0.5">
           {(
             [
               ["party", "Delegation party"],
               ["governor", "Governor"],
+              ...(elections
+                ? ([
+                    ["president", "Presidential vote"],
+                    ["shift", "Shift"],
+                  ] as [Mode, string][])
+                : []),
               ["money", "Corporate PAC money"],
             ] as [Mode, string][]
           ).map(([m, label]) => (
@@ -278,6 +339,32 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
           ))}
         </div>
       </div>
+
+      {(mode === "president" || mode === "shift") && (
+        <div className="flex flex-wrap items-center gap-1.5 text-sm">
+          <span className="mr-1.5 text-muted">Election</span>
+          {years.map((y, i) => {
+            const disabled = mode === "shift" && i === 0;
+            return (
+              <button
+                key={y}
+                onClick={() => setYear(y)}
+                disabled={disabled}
+                aria-pressed={year === y}
+                className={`rounded border px-2 py-0.5 tabular-nums ${
+                  year === y
+                    ? "border-ink bg-ink text-white"
+                    : disabled
+                      ? "border-slate-200 text-slate-300"
+                      : "border-slate-300 bg-white text-ink hover:bg-slate-100"
+                }`}
+              >
+                {y}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-3">
@@ -371,6 +458,34 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
                 </div>
                 {hovered ? (
                   <dl className="mt-1 space-y-0.5 text-muted">
+                    {(mode === "president" || mode === "shift") &&
+                      (() => {
+                        const r = resultFor(hover.code);
+                        if (!r) return null;
+                        return (
+                          <>
+                            <div>
+                              {r.year} president:{" "}
+                              <span className="text-ink">
+                                {marginLabel(r.margin)} (
+                                {lastName(
+                                  r.winner === "DEM" ? r.dem_candidate : r.rep_candidate,
+                                )}
+                                )
+                              </span>
+                            </div>
+                            {r.shift !== null && (
+                              <div>
+                                Shift from {r.year - 4}:{" "}
+                                <span className="text-ink">
+                                  {Math.abs(r.shift).toFixed(1)} toward{" "}
+                                  {r.shift >= 0 ? "Democrats" : "Republicans"}
+                                </span>
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()}
                     {hovered.governor && (
                       <div>
                         Governor:{" "}
@@ -428,7 +543,7 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
             </div>
           )}
 
-          <Legend mode={mode} moneyBreaks={moneyBreaks} period={period} />
+          <Legend mode={mode} moneyBreaks={moneyBreaks} period={period} year={year} />
         </div>
 
         <StatePanel
@@ -437,6 +552,9 @@ export function StateMap({ states, donationPeriod, initialState }: Props) {
           detail={detail}
           votes={stateVotes}
           officials={officials}
+          history={selected ? elections?.states[selected] ?? null : null}
+          year={mode === "president" || mode === "shift" ? year : null}
+          sourceUrl={elections?.source_url ?? null}
           error={detailError}
           period={period}
           member={member}
@@ -495,13 +613,19 @@ function Legend({
   mode,
   moneyBreaks,
   period,
+  year,
 }: {
   mode: Mode;
   moneyBreaks: number[];
   period: string;
+  year: number;
 }) {
   const items =
-    mode === "governor"
+    mode === "president"
+      ? MARGIN_BINS.map((b) => ({ color: b.color, label: b.label }))
+      : mode === "shift"
+      ? SHIFT_BINS.map((b) => ({ color: b.color, label: b.label }))
+      : mode === "governor"
       ? [
           { color: GOVERNOR_COLOR.DEM, label: "Democrat" },
           { color: GOVERNOR_COLOR.REP, label: "Republican" },
@@ -523,7 +647,11 @@ function Legend({
   return (
     <div className="space-y-1.5 text-xs text-muted">
       <div>
-        {mode === "governor"
+        {mode === "president"
+          ? `${year} presidential vote: winner's lead in percentage points of all votes cast`
+          : mode === "shift"
+          ? `Change in the presidential margin from ${year - 4} to ${year}, in percentage points`
+          : mode === "governor"
           ? "Party of each state's governor"
           : mode === "party"
           ? "Share of each state's members of Congress, by party"
@@ -576,6 +704,9 @@ function StatePanel({
   detail,
   votes,
   officials,
+  history,
+  year,
+  sourceUrl,
   error,
   period,
   member,
@@ -587,6 +718,9 @@ function StatePanel({
   detail: StateDetailResponse | null;
   votes: StateVote[] | null;
   officials: StateOfficialsResponse | null;
+  history: PresidentialResult[] | null;
+  year: number | null;
+  sourceUrl: string | null;
   error: boolean;
   period: string;
   member: StateMember | null;
@@ -635,6 +769,10 @@ function StatePanel({
           </div>
         )}
       </div>
+
+      {history && history.length > 0 && (
+        <PresidentialHistory history={history} year={year} sourceUrl={sourceUrl} />
+      )}
 
       {officials && <StateGovernment officials={officials} />}
 
@@ -868,6 +1006,132 @@ function StateGovernment({ officials }: { officials: StateOfficialsResponse }) {
             </button>
           )}
         </div>
+      )}
+    </section>
+  );
+}
+
+// Margin in each presidential election: Democratic wins rise above the
+// line, Republican wins fall below it.
+function PresidentialHistory({
+  history,
+  year,
+  sourceUrl,
+}: {
+  history: PresidentialResult[];
+  year: number | null;
+  sourceUrl: string | null;
+}) {
+  const [hoverYear, setHoverYear] = useState<number | null>(null);
+  const latest = history[history.length - 1];
+  const focus =
+    history.find((r) => r.year === (hoverYear ?? year)) ?? latest;
+
+  const W = 280;
+  const H = 96;
+  const mid = H / 2;
+  const scale = Math.max(...history.map((r) => Math.abs(r.margin ?? 0)), 10);
+  const slot = W / history.length;
+  const bar = Math.min(14, slot - 4);
+
+  // Elections where the winning party changed from the one before.
+  const flips = history.filter(
+    (r, i) => i > 0 && r.winner && history[i - 1].winner && r.winner !== history[i - 1].winner,
+  );
+  const streakStart = (() => {
+    let i = history.length - 1;
+    while (i > 0 && history[i - 1].winner === latest.winner) i--;
+    return history[i].year;
+  })();
+  const party = (w: string | null) => (w === "DEM" ? "Democratic" : "Republican");
+
+  return (
+    <section className="space-y-2 border-t border-slate-200 pt-4">
+      <h3 className="text-xs font-medium uppercase tracking-wide text-muted">
+        Presidential vote, {history[0].year}–{latest.year}
+      </h3>
+      <p className="leading-snug">
+        {flips.length === 0 ? (
+          <>
+            Voted {party(latest.winner)} in every election since {history[0].year}.
+          </>
+        ) : (
+          <>
+            Voted {party(latest.winner)}{" "}
+            {streakStart === latest.year
+              ? `in ${latest.year}`
+              : `in every election since ${streakStart}`}
+            . Changed party {flips.length} {flips.length === 1 ? "time" : "times"}:{" "}
+            {flips
+              .map((f) => `${f.year} to ${f.winner === "DEM" ? "D" : "R"}`)
+              .join(", ")}
+            .
+          </>
+        )}
+      </p>
+
+      <svg
+        viewBox={`0 0 ${W} ${H + 14}`}
+        className="block w-full"
+        role="img"
+        aria-label="Presidential margin by election"
+        onMouseLeave={() => setHoverYear(null)}
+      >
+        <line x1={0} x2={W} y1={mid} y2={mid} stroke="#cbd5e1" strokeWidth={1} />
+        {history.map((r, i) => {
+          const m = r.margin ?? 0;
+          const h = Math.max(1.5, (Math.abs(m) / scale) * (mid - 4));
+          const x = i * slot + (slot - bar) / 2;
+          const active = r.year === focus.year;
+          return (
+            <g key={r.year} onMouseEnter={() => setHoverYear(r.year)}>
+              <rect x={i * slot} y={0} width={slot} height={H + 14} fill="transparent" />
+              <rect
+                x={x}
+                y={m >= 0 ? mid - h : mid}
+                width={bar}
+                height={h}
+                rx={2}
+                fill={m >= 0 ? PARTY_COLOR.DEM : PARTY_COLOR.REP}
+                opacity={active ? 1 : 0.55}
+              />
+              {(i % 2 === 0 || active) && (
+                <text
+                  x={i * slot + slot / 2}
+                  y={H + 11}
+                  textAnchor="middle"
+                  fontSize={9}
+                  fill={active ? "#0f172a" : "#64748b"}
+                  fontWeight={active ? 600 : 400}
+                >
+                  {`\u2019${String(r.year).slice(2)}`}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+
+      <div className="text-xs text-muted">
+        <span className="font-medium text-ink">
+          {focus.year}: {marginLabel(focus.margin)}
+        </span>{" "}
+        · {lastName(focus.dem_candidate)} (D){" "}
+        {((focus.dem_votes / focus.total_votes) * 100).toFixed(1)}%,{" "}
+        {lastName(focus.rep_candidate)} (R){" "}
+        {((focus.rep_votes / focus.total_votes) * 100).toFixed(1)}%
+        {focus.shift !== null && (
+          <>
+            {" "}
+            · shifted {Math.abs(focus.shift).toFixed(1)} toward{" "}
+            {focus.shift >= 0 ? "Democrats" : "Republicans"}
+          </>
+        )}
+      </div>
+      {sourceUrl && (
+        <a href={sourceUrl} target="_blank" rel="noreferrer" className="text-xs">
+          Source: MIT Election Lab ↗
+        </a>
       )}
     </section>
   );

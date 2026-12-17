@@ -281,3 +281,25 @@ export interface StateOfficialsResponse {
   >;
   mayors: Official[];
 }
+
+// Presidential results by state. ``margin`` is Democratic minus Republican
+// share of all votes, in points; ``shift`` is the change from the election
+// before.
+export interface PresidentialResult {
+  year: number;
+  dem_votes: number;
+  rep_votes: number;
+  total_votes: number;
+  dem_candidate: string | null;
+  rep_candidate: string | null;
+  margin: number | null;
+  shift: number | null;
+  winner: "DEM" | "REP" | null;
+}
+
+export interface PresidentialResponse {
+  years: number[];
+  national: { year: number; margin: number | null }[];
+  states: Record<string, PresidentialResult[]>;
+  source_url: string | null;
+}

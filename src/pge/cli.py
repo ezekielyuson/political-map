@@ -287,6 +287,28 @@ def ingest_officials_cmd(
     typer.echo(json.dumps(result, sort_keys=True))
 
 
+@ingest_app.command("elections")
+def ingest_elections_cmd(
+    source: Annotated[
+        Path | None,
+        typer.Option("--source", help="A local copy of the results CSV. Omit to download."),
+    ] = None,
+    cache_dir: Annotated[
+        Path, typer.Option("--cache", help="Where the downloaded CSV is kept.")
+    ] = Path("data/elections"),
+    path: PathOpt = DEFAULT_DB_PATH,
+) -> None:
+    """Load presidential results by state, 1976 onward, from the MIT
+    Election Data and Science Lab (CC0). No API key."""
+    from pge.sources.elections import ingest as elections_ingest
+
+    init_db(path)  # adds the results table to databases created before it
+    csv_path = source or elections_ingest.download(cache_dir / "president.csv")
+    with GraphDB.open(path) as db:
+        result = elections_ingest.ingest_president(db, csv_path)
+    typer.echo(json.dumps(result, sort_keys=True))
+
+
 @ingest_app.command("lda")
 def ingest_lda(
     year: Annotated[

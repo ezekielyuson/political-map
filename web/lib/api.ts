@@ -7,6 +7,7 @@
 import type {
   BillsResponse,
   PoliticianVotesResponse,
+  PresidentialResponse,
   StateOfficialsResponse,
   StateVotesResponse,
   VoteCategory,
@@ -221,6 +222,10 @@ export async function getStateOfficials(
   return orNull<StateOfficialsResponse>(
     `/states/${encodeURIComponent(code)}/officials`,
   );
+}
+
+export async function getPresidentialResults(): Promise<PresidentialResponse> {
+  return jsonFetch<PresidentialResponse>("/elections/president");
 }
 
 export { ApiError };

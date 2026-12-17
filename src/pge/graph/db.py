@@ -20,7 +20,7 @@ DEFAULT_DB_PATH = Path("data/pge.db")
 
 # Bumped whenever the schema changes; ``init_db`` writes this into ``meta``
 # so we can detect mismatches before they corrupt anything.
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 _SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -146,6 +146,20 @@ CREATE TABLE IF NOT EXISTS member_votes (
 ) WITHOUT ROWID;
 
 CREATE INDEX IF NOT EXISTS idx_member_votes_politician ON member_votes(politician_id);
+
+-- Election results by state (see pge.sources.elections).
+CREATE TABLE IF NOT EXISTS state_results (
+    office         TEXT NOT NULL,          -- president
+    year           INTEGER NOT NULL,
+    state          TEXT NOT NULL,          -- USPS code
+    dem_votes      INTEGER NOT NULL,
+    rep_votes      INTEGER NOT NULL,
+    total_votes    INTEGER NOT NULL,
+    dem_candidate  TEXT,
+    rep_candidate  TEXT,
+    source_url     TEXT NOT NULL,
+    PRIMARY KEY (office, year, state)
+) WITHOUT ROWID;
 """
 
 

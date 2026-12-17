@@ -1,6 +1,6 @@
 import { StateMap } from "@/components/state-map";
-import { getMapStates } from "@/lib/api";
-import type { MapStatesResponse } from "@/lib/types";
+import { getMapStates, getPresidentialResults } from "@/lib/api";
+import type { MapStatesResponse, PresidentialResponse } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Map — PGE" };
@@ -15,6 +15,10 @@ export default async function MapPage({
   const { state } = await searchParams;
   let data: MapStatesResponse | null = null;
   let error: string | null = null;
+  // History is optional: the map still works on a database without it.
+  const elections: PresidentialResponse | null = await getPresidentialResults()
+    .then((res) => (res.years.length > 0 ? res : null))
+    .catch(() => null);
   try {
     data = await getMapStates();
   } catch (e) {
@@ -28,7 +32,8 @@ export default async function MapPage({
         <p className="text-sm text-muted max-w-2xl">
           Select a state to see who governs and represents it: the governor,
           state legislature and mayors, its members of Congress and how they
-          vote, and the corporate PACs that fund them.
+          vote, the corporate PACs that fund them, and how the state has voted
+          for president since 1976.
         </p>
       </div>
 
@@ -40,6 +45,7 @@ export default async function MapPage({
         <StateMap
           states={data.states}
           donationPeriod={data.donation_period}
+          elections={elections}
           initialState={state?.toUpperCase() ?? null}
         />
       )}

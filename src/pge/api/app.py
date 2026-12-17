@@ -103,6 +103,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                 "votes": "/votes?chamber=&category=&measure=",
                 "vote": "/votes/{id}",
                 "bills": "/bills",
+                "presidential_results": "/elections/president",
                 "politician_votes": "/politicians/{id}/votes",
             },
         }
@@ -746,6 +747,72 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             (*ids, limit),
         ).fetchall()
         return {"code": code, "votes": [dict(r) for r in rows]}
+
+    def _has_table(db: GraphDB, name: str) -> bool:
+        return (
+            db.conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (name,)
+            ).fetchone()
+            is not None
+        )
+
+    @application.get("/elections/president")
+    def presidential_results(db: Annotated[GraphDB, Depends(get_db)]) -> dict:
+        """Presidential results for every state and election on record.
+
+        ``margin`` is the Democratic share minus the Republican share of all
+        votes cast, in percentage points: positive is a Democratic lead.
+        ``shift`` is the change in margin from the previous election.
+        """
+        empty = {"years": [], "national": [], "states": {}, "source_url": None}
+        if not _has_table(db, "state_results"):
+            return empty
+        rows = db.conn.execute(
+            "SELECT * FROM state_results WHERE office = 'president' ORDER BY state, year"
+        ).fetchall()
+        if not rows:
+            return empty
+
+        def margin(dem: int, rep: int, total: int) -> float | None:
+            return round((dem - rep) / total * 100, 2) if total else None
+
+        states: dict[str, list[dict]] = {}
+        national: dict[int, list[int]] = {}
+        for r in rows:
+            m = margin(r["dem_votes"], r["rep_votes"], r["total_votes"])
+            history = states.setdefault(r["state"], [])
+            previous = history[-1]["margin"] if history else None
+            history.append(
+                {
+                    "year": r["year"],
+                    "dem_votes": r["dem_votes"],
+                    "rep_votes": r["rep_votes"],
+                    "total_votes": r["total_votes"],
+                    "dem_candidate": r["dem_candidate"],
+                    "rep_candidate": r["rep_candidate"],
+                    "margin": m,
+                    "shift": (
+                        round(m - previous, 2)
+                        if m is not None and previous is not None
+                        else None
+                    ),
+                    "winner": (
+                        None if m is None or m == 0 else ("DEM" if m > 0 else "REP")
+                    ),
+                }
+            )
+            sums = national.setdefault(r["year"], [0, 0, 0])
+            sums[0] += r["dem_votes"]
+            sums[1] += r["rep_votes"]
+            sums[2] += r["total_votes"]
+        return {
+            "years": sorted(national),
+            "national": [
+                {"year": year, "margin": margin(*national[year])} for year in sorted(national)
+            ],
+            "states": states,
+            "source_url": rows[0]["source_url"],
+        }
 
     @application.get("/edges-between")
     def read_edges_between(

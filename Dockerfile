@@ -53,7 +53,9 @@ RUN mkdir -p /app/data/ref /app/data/fec_bulk && \
      || echo "[build] votes ingest failed; continuing without roll-call votes") && \
     (uv run pge ingest officials --path /app/data/pge.db --cache /app/data/openstates \
      || echo "[build] officials ingest failed; continuing without state/local officials") && \
-    rm -rf /app/data/fec_bulk /app/data/votes /app/data/openstates
+    (uv run pge ingest elections --path /app/data/pge.db --cache /app/data/elections \
+     || echo "[build] elections ingest failed; continuing without presidential history") && \
+    rm -rf /app/data/fec_bulk /app/data/votes /app/data/openstates /app/data/elections
 
 COPY scripts/entrypoint.sh /app/scripts/entrypoint.sh
 RUN chmod +x /app/scripts/entrypoint.sh

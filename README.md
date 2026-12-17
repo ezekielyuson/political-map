@@ -47,6 +47,9 @@ uv run pge ingest votes --year 2026
 # 4c. governors, state legislators and mayors (no API key; Open States, CC0)
 uv run pge ingest officials
 
+# 4d. presidential results by state since 1976 (no API key; MIT Election Lab, CC0)
+uv run pge ingest elections
+
 # 5. resolve cross-source duplicates
 uv run pge ingest congress --entity resolve   # bioguide <-> FEC ids
 uv run pge resolve individuals                # cluster FEC donors
