@@ -1,8 +1,9 @@
 // Thin fetch wrapper around the PGE API. All functions throw on non-2xx so
 // callers don't have to thread error checks through their UI logic.
 //
-// API base comes from NEXT_PUBLIC_PGE_API_URL (set in Vercel). Falls back
-// to localhost for `next dev`.
+// The API is the `political-map-api` Vercel project (built from the repo
+// root). Set NEXT_PUBLIC_API_URL to point somewhere else, such as a local
+// `pge serve`; `next dev` defaults to localhost.
 
 import type {
   BillsResponse,
@@ -26,7 +27,10 @@ import type {
 } from "./types";
 
 export const API_BASE =
-  process.env.NEXT_PUBLIC_PGE_API_URL ?? "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_URL ??
+  (process.env.NODE_ENV === "production"
+    ? "https://political-map-api.vercel.app"
+    : "http://localhost:8000");
 
 class ApiError extends Error {
   constructor(public status: number, message: string) {

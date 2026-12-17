@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
+import { API_BASE } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "Political Graph Engine",
@@ -38,7 +39,7 @@ export default function RootLayout({
                 Paths
               </Link>
               <a
-                href={`${process.env.NEXT_PUBLIC_PGE_API_URL ?? "http://localhost:8000"}/docs`}
+                href={`${API_BASE}/docs`}
                 className="hover:text-ink no-underline"
                 target="_blank"
                 rel="noreferrer"

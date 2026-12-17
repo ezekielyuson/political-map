@@ -1,5 +1,6 @@
 import { SearchBox } from "@/components/search-box";
 import { getHealth } from "@/lib/api";
+import { API_BASE } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,7 @@ export default async function Home() {
           <p className="text-red-700">
             Couldn&apos;t reach the API ({healthError}).{" "}
             <a
-              href={`${process.env.NEXT_PUBLIC_PGE_API_URL ?? "http://localhost:8000"}/health`}
+              href={`${API_BASE}/health`}
               target="_blank"
               rel="noreferrer"
             >

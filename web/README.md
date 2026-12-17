@@ -33,8 +33,8 @@ Open <http://localhost:3000>.
 2. **Root Directory** → `web` (this is the key step; Vercel won't see Python
    code outside `web/` and won't try to build it).
 3. **Framework preset** → Next.js (auto-detected).
-4. **Environment Variables** → add:
-   - `NEXT_PUBLIC_PGE_API_URL` = `https://political-map.fly.dev`
+4. **Environment Variables** → none needed. Production builds read from
+   the `political-map-api` Vercel project by default.
 5. Deploy.
 
 Subsequent `git push` to `main` auto-redeploys both Vercel (this app) and
@@ -42,7 +42,7 @@ Fly (the API).
 
 ## Talking to a different API
 
-`NEXT_PUBLIC_PGE_API_URL` controls where the frontend looks. Local dev
+`NEXT_PUBLIC_API_URL` controls where the frontend looks. Local dev
 uses whatever's in `.env.local`; on Vercel it's the project's environment
 variables. The fallback is `http://localhost:8000` so plain `npm run dev`
 works as long as `pge serve` is running locally.
