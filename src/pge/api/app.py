@@ -55,6 +55,9 @@ def create_app(db_path: Path | None = None) -> FastAPI:
     bypass it by passing ``db_path=tmp_path/...``.
     """
     db_path = Path(db_path) if db_path is not None else _resolve_db_path()
+    # Set on hosts with a read-only filesystem, where the database is built
+    # at deploy time and shipped with the code.
+    readonly = os.environ.get("PGE_DB_READONLY", "") not in ("", "0")
 
     application = FastAPI(
         title="Political Graph Engine",
@@ -78,7 +81,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                 status_code=503,
                 detail=f"no database at {db_path}; run `pge db init` first",
             )
-        with GraphDB.open(db_path) as db:
+        with GraphDB.open(db_path, readonly=readonly) as db:
             yield db
 
     @application.get("/")

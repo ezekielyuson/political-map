@@ -14,11 +14,23 @@ dependencies = [
     "fastapi>=0.110",
     "uvicorn>=0.27",
     "rapidfuzz>=3.14.5",
-    "streamlit>=1.57.0",
 ]
+
+[project.optional-dependencies]
+# Only the local duplicate-review screen (`pge review`) needs this. It is
+# kept out of the core install so the hosted API stays small.
+review = ["streamlit>=1.57.0"]
 
 [project.scripts]
 pge = "pge.cli:app"
+
+# Vercel hosts the read API. The build step creates the SQLite database
+# that ships with the function.
+[tool.vercel]
+entrypoint = "main:app"
+
+[tool.vercel.scripts]
+build = "python scripts/vercel_build.py"
 
 [dependency-groups]
 dev = [

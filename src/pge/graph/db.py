@@ -172,15 +172,24 @@ class GraphDB:
             db.upsert_node(...)
     """
 
-    def __init__(self, conn: sqlite3.Connection) -> None:
+    def __init__(self, conn: sqlite3.Connection, *, readonly: bool = False) -> None:
         self.conn = conn
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON")
-        self.conn.execute("PRAGMA journal_mode = WAL")
+        if not readonly:
+            self.conn.execute("PRAGMA journal_mode = WAL")
 
     @classmethod
-    def open(cls, path: Path | str = DEFAULT_DB_PATH) -> GraphDB:
+    def open(cls, path: Path | str = DEFAULT_DB_PATH, *, readonly: bool = False) -> GraphDB:
         path = Path(path)
+        if readonly:
+            # For hosts whose filesystem cannot be written (serverless
+            # functions). ``immutable`` stops SQLite creating lock or
+            # journal files beside the database.
+            uri = f"{path.resolve().as_uri()}?mode=ro&immutable=1"
+            return cls(
+                sqlite3.connect(uri, uri=True, check_same_thread=False), readonly=True
+            )
         path.parent.mkdir(parents=True, exist_ok=True)
         # FastAPI runs a sync dependency's setup and the endpoint itself on
         # different worker threads, so the connection must be usable across

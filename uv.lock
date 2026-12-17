@@ -703,10 +703,14 @@ dependencies = [
     { name = "pyyaml" },
     { name = "rapidfuzz" },
     { name = "sqlite-utils" },
-    { name = "streamlit" },
     { name = "tenacity" },
     { name = "typer" },
     { name = "uvicorn" },
+]
+
+[package.optional-dependencies]
+review = [
+    { name = "streamlit" },
 ]
 
 [package.dev-dependencies]
@@ -725,11 +729,12 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "rapidfuzz", specifier = ">=3.14.5" },
     { name = "sqlite-utils", specifier = ">=3.36" },
-    { name = "streamlit", specifier = ">=1.57.0" },
+    { name = "streamlit", marker = "extra == 'review'", specifier = ">=1.57.0" },
     { name = "tenacity", specifier = ">=8.2" },
     { name = "typer", specifier = ">=0.12" },
     { name = "uvicorn", specifier = ">=0.27" },
 ]
+provides-extras = ["review"]
 
 [package.metadata.requires-dev]
 dev = [
