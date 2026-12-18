@@ -74,6 +74,8 @@ def main() -> int:
         "bills": lambda: pge("ingest", "bills", "--cache", str(DATA / "bills")),
         # Which members the major outlets have named (file kept by the news scan).
         "news": lambda: pge("ingest", "news"),
+        # Trades and holdings members reported to the House Clerk (seed files).
+        "disclosures": lambda: pge("ingest", "disclosures"),
         "officials": lambda: pge("ingest", "officials", "--cache", str(DATA / "openstates")),
         "elections": lambda: pge("ingest", "elections", "--cache", str(DATA / "elections")),
     }

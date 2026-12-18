@@ -436,6 +436,31 @@ def ingest_companies_cmd(
     typer.echo(json.dumps(result, sort_keys=True))
 
 
+@extract_app.command("disclosures")
+def extract_disclosures_cmd(
+    years: Annotated[
+        list[int] | None, typer.Option("--year", help="Filing years to read (repeatable).")
+    ] = None,
+    cache: Annotated[
+        Path, typer.Option("--cache", help="Where downloaded reports are kept.")
+    ] = Path("data/disclosures"),
+    legislators_cache_dir: Annotated[
+        Path, typer.Option("--legislators-cache", help="Where the legislators YAML is kept.")
+    ] = Path("data/ref"),
+) -> None:
+    """Read House members' trade reports and latest annual reports from the
+    House Clerk and write seeds/disclosures. Needs `pdftotext`."""
+    from datetime import date
+
+    from pge.sources.congress.resolve import ensure_legislators_yaml
+    from pge.sources.disclosures import extract
+
+    (current,) = ensure_legislators_yaml(legislators_cache_dir)
+    this_year = date.today().year
+    result = extract.build(current, years or [this_year - 1, this_year], cache)
+    typer.echo(json.dumps(result, sort_keys=True))
+
+
 @extract_app.command("companies")
 def extract_companies_cmd(
     cycle: Annotated[
@@ -494,6 +519,17 @@ def ingest_bills_cmd(
     init_db(path)
     with GraphDB.open(path) as db:
         result = bills_ingest.ingest(db, cache_dir)
+    typer.echo(json.dumps(result, sort_keys=True))
+
+
+@ingest_app.command("disclosures")
+def ingest_disclosures_cmd(path: PathOpt = DEFAULT_DB_PATH) -> None:
+    """Load members' reported trades and holdings from seeds/disclosures."""
+    from pge.sources.disclosures import ingest as disclosures
+
+    init_db(path)
+    with GraphDB.open(path) as db:
+        result = disclosures.ingest(db)
     typer.echo(json.dumps(result, sort_keys=True))
 
 

@@ -11,6 +11,7 @@ import type {
   CampaignListResponse,
   CampaignOverviewResponse,
   NewsHeatResponse,
+  DisclosuresResponse,
   PoliticianNewsResponse,
   CompanyDetailResponse,
   CompanyListResponse,
@@ -332,6 +333,12 @@ export async function getCompany(slug: string): Promise<CompanyDetailResponse | 
 
 export async function getNewsHeat(days?: number): Promise<NewsHeatResponse> {
   return jsonFetch<NewsHeatResponse>(`/news/heat${days ? `?days=${days}` : ""}`);
+}
+
+export async function getPoliticianDisclosures(id: string): Promise<DisclosuresResponse> {
+  return jsonFetch<DisclosuresResponse>(
+    `/politicians/${encodeURIComponent(id)}/disclosures?trades=40`,
+  );
 }
 
 export async function getPoliticianNews(id: string): Promise<PoliticianNewsResponse> {

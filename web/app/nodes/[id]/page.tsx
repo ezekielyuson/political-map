@@ -5,6 +5,7 @@ import {
   seatLabel,
 } from "@/components/campaign-bits";
 import { notFound } from "next/navigation";
+import { DisclosureSection } from "@/components/disclosure-bits";
 import { NodeCard } from "@/components/node-card";
 import { EdgeList } from "@/components/edge-list";
 import Link from "next/link";
@@ -13,6 +14,7 @@ import {
   getNeighbors,
   getNode,
   getPoliticianCampaigns,
+  getPoliticianDisclosures,
   getPoliticianNews,
   getPoliticianVotes,
   indexSubgraph,
@@ -52,6 +54,8 @@ export default async function NodePage({ params }: PageProps) {
       : [];
   const news =
     node.kind === "Politician" ? await getPoliticianNews(node.id).catch(() => null) : null;
+  const disclosures =
+    node.kind === "Politician" ? await getPoliticianDisclosures(node.id).catch(() => null) : null;
   const cast = (record?.positions.yea ?? 0) + (record?.positions.nay ?? 0);
   const missed = record?.positions.not_voting ?? 0;
 
@@ -90,6 +94,14 @@ export default async function NodePage({ params }: PageProps) {
             </div>
           ))}
         </section>
+      )}
+
+      {disclosures && (
+        <DisclosureSection
+          data={disclosures}
+          name={node.name}
+          chamber={typeof node.attrs?.chamber === "string" ? node.attrs.chamber : null}
+        />
       )}
 
       {news && news.articles.length > 0 && (

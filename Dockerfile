@@ -56,6 +56,8 @@ RUN mkdir -p /app/data/ref /app/data/fec_bulk && \
      || echo "[build] bills ingest failed; continuing without bill descriptions") && \
     (uv run pge ingest news --path /app/data/pge.db \
      || echo "[build] news ingest failed; continuing without news mentions") && \
+    (uv run pge ingest disclosures --path /app/data/pge.db \
+     || echo "[build] disclosures ingest failed; continuing without trades and holdings") && \
     (uv run pge ingest officials --path /app/data/pge.db --cache /app/data/openstates \
      || echo "[build] officials ingest failed; continuing without state/local officials") && \
     (uv run pge ingest campaigns --cycle 2024 --path /app/data/pge.db \

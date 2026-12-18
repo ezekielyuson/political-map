@@ -596,3 +596,54 @@ export interface PoliticianNewsResponse {
   total: number;
   articles: { link: string; outlet: string; published: string; title: string }[];
 }
+
+export type DisclosureOwner = "self" | "spouse" | "joint" | "dependent";
+
+export interface DisclosureFiling {
+  doc_id: string;
+  kind: "trades" | "annual";
+  year: number;
+  filed: string;
+  url: string;
+  readable: number;
+  items: number;
+}
+
+export interface DisclosureHolding {
+  asset: string;
+  held_in: string | null;
+  ticker: string | null;
+  asset_type: string | null;
+  owner: DisclosureOwner;
+  value_min: number | null;
+  value_max: number | null;
+  value_note: string | null;
+}
+
+export interface DisclosureTrade {
+  asset: string;
+  ticker: string | null;
+  asset_type: string | null;
+  owner: DisclosureOwner;
+  tx_type: "purchase" | "sale" | "partial_sale" | "exchange";
+  tx_date: string;
+  notified: string;
+  amount_min: number;
+  amount_max: number | null;
+  account: string | null;
+  note: string | null;
+  filed: string;
+  url: string;
+}
+
+export interface DisclosuresResponse {
+  coverage: boolean; // false when this member's chamber is not loaded
+  annual: DisclosureFiling | null;
+  holdings: DisclosureHolding[];
+  holdings_total: number;
+  holdings_range: { min: number; max: number; open_ended: boolean } | null;
+  trades: DisclosureTrade[];
+  trades_total: number;
+  trade_filings: number;
+  unreadable: DisclosureFiling[];
+}

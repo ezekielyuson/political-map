@@ -47,11 +47,18 @@ jobs:
             uv run pge scan executives || echo "Could not refresh; keeping the current list."
           fi
       - run: uv run pge scan news
+      # Once a day, re-read House members' trade and annual reports.
+      - name: Refresh trades and holdings
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ "$(date -u +%H)" -lt 6 ]; then
+            sudo apt-get install -y -q poppler-utils > /dev/null
+            uv run pge extract disclosures || echo "Could not refresh; keeping the current files."
+          fi
       - name: Commit new mentions
         env:
           DEPLOY_INPUT: ${{ inputs.deploy }}
         run: |
-          if git diff --quiet -- seeds/news; then
+          if git diff --quiet -- seeds/news seeds/disclosures; then
             echo "Nothing new."
             exit 0
           fi
@@ -64,6 +71,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add seeds/news
-          git commit -m "News scan: $(date -u +%Y-%m-%d)${tag}"
+          git add seeds/news seeds/disclosures
+          git commit -m "Data refresh: $(date -u +%Y-%m-%d)${tag}"
           git push

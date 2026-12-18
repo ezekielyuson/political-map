@@ -20,7 +20,7 @@ DEFAULT_DB_PATH = Path("data/pge.db")
 
 # Bumped whenever the schema changes; ``init_db`` writes this into ``meta``
 # so we can detect mismatches before they corrupt anything.
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
 
 _SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -314,6 +314,54 @@ CREATE TABLE IF NOT EXISTS news_mentions (
 ) WITHOUT ROWID;
 
 CREATE INDEX IF NOT EXISTS idx_news_politician ON news_mentions(politician_id, published);
+
+-- Financial disclosure reports filed by House members (House Clerk), and
+-- the trades and year-end holdings read from them (pge.sources.disclosures).
+-- Dollar figures are the bounds of the reported range.
+CREATE TABLE IF NOT EXISTS disclosure_filings (
+    doc_id         TEXT PRIMARY KEY,
+    politician_id  TEXT NOT NULL,
+    kind           TEXT NOT NULL,          -- trades | annual
+    year           INTEGER NOT NULL,
+    filed          TEXT NOT NULL,          -- ISO date
+    url            TEXT NOT NULL,
+    readable       INTEGER NOT NULL,       -- 0 for a scanned paper filing
+    items          INTEGER NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS disclosure_trades (
+    doc_id         TEXT NOT NULL,
+    politician_id  TEXT NOT NULL,
+    owner          TEXT NOT NULL,          -- self | spouse | joint | dependent
+    asset          TEXT NOT NULL,
+    ticker         TEXT,
+    asset_type     TEXT,
+    tx_type        TEXT NOT NULL,          -- purchase | sale | partial_sale | exchange
+    tx_date        TEXT NOT NULL,
+    notified       TEXT NOT NULL,
+    amount_min     INTEGER NOT NULL,
+    amount_max     INTEGER,                -- NULL when reported as "over" an amount
+    account        TEXT,
+    note           TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_disclosure_trades ON disclosure_trades(politician_id, tx_date);
+
+CREATE TABLE IF NOT EXISTS disclosure_holdings (
+    doc_id         TEXT NOT NULL,
+    politician_id  TEXT NOT NULL,
+    year           INTEGER NOT NULL,
+    owner          TEXT NOT NULL,
+    asset          TEXT NOT NULL,
+    held_in        TEXT,
+    ticker         TEXT,
+    asset_type     TEXT,
+    value_min      INTEGER,
+    value_max      INTEGER,
+    value_note     TEXT                    -- e.g. "Undetermined"
+);
+
+CREATE INDEX IF NOT EXISTS idx_disclosure_holdings ON disclosure_holdings(politician_id);
 
 -- The President, Vice President and governors the news scan also tracks.
 CREATE TABLE IF NOT EXISTS news_executives (

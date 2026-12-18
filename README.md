@@ -57,6 +57,12 @@ uv run pge ingest bills
 uv run pge scan news
 uv run pge ingest news
 
+# 4b4. what House members report owning and trading. `pge extract
+#      disclosures` reads their trade and annual reports from the House
+#      Clerk (needs pdftotext) into seeds/disclosures; the scheduled
+#      workflow refreshes it daily. Senate reports are not read yet.
+uv run pge ingest disclosures
+
 # 4c. governors, state legislators and mayors (no API key; Open States, CC0)
 uv run pge ingest officials
 

@@ -1,0 +1,40 @@
+                                                                                                                     Filing ID #20036875
+
+                          P                           T                                        R
+              Clerk of the House of Representatives • Legislative Resource Center • B81 Cannon Building • Washington, DC 20515
+
+
+F         I
+Name:                Hon. Kevin Hern
+Status:              Member
+State/District: OK01
+
+
+T
+ID        Owner Asset                                        Transaction Date             Notification Amount                 Cap.
+                                                             Type                         Date                                Gains >
+                                                                                                                              $200?
+
+          JT          ACCELLERON INDS U/ADR                  S              11/10/2026 11/19/2026        $1,001 - $15,000
+                      (ACLLY) [ST]
+                      F      S     : New
+                      S           O : Hern Family Revocable Trust
+
+
+          JT          ASML Holding N.V. - New York           S (partial)    11/09/2026 11/19/2026        $15,001 -
+                      Registry Shares (ASML) [ST]                                                        $50,000
+                      F      S     : New
+                      S           O : Hern Family Foundation
+
+
+          JT          Cummins Inc. Common Stock (CMI)        S (partial)    11/16/2026 11/19/2026        $15,001 -
+                      [ST]                                                                               $50,000
+                      F      S     : New
+                      S           O : Hern Family Revocable Trust
+
+
+                      Eaton Corporation, PLC Ordinary        S (partial)    11/10/2026 11/19/2026        $15,001 -
+                      Shares (ETN) [ST]                                                                  $50,000
+                      F      S     : New
+                      S           O : Kevin Hern Traditional IRA
+
