@@ -714,3 +714,64 @@ export interface TradesOverview {
     last_filed: string | null;
   } | null;
 }
+
+export interface CompanyMapState {
+  state: string;
+  amount: number; // cents, to House and Senate candidates in the state
+  people: number;
+  pac: number;
+  to_dem: number;
+  to_rep: number;
+  candidates: number;
+  companies: number;
+  raised: number; // everything the state's candidates raised
+  share: number | null; // amount / raised
+  top: { slug: string; name: string; amount: number } | null;
+}
+
+export interface CompanyMapResponse {
+  cycle: number | null;
+  cycles: number[];
+  company: { slug: string; name: string; sector: string } | null;
+  sector: string | null;
+  sectors: string[];
+  companies: { slug: string; name: string }[];
+  states: CompanyMapState[];
+  presidential: number;
+  home: { state: string; amount: number; donors: number }[];
+}
+
+export interface CompanyStateResponse {
+  state: string;
+  cycle: number | null;
+  total: number;
+  raised: number;
+  share: number | null;
+  companies_total: number;
+  companies: {
+    slug: string;
+    name: string;
+    sector: string;
+    amount: number;
+    people: number;
+    pac: number;
+    to_dem: number;
+    to_rep: number;
+    candidates: number;
+  }[];
+  candidates: {
+    cand_id: string;
+    name: string;
+    party: string | null;
+    office: string;
+    district: string | null;
+    amount: number;
+    people: number;
+    pac: number;
+    companies: number;
+    receipts: number | null;
+    share: number | null;
+    politician_id: string | null;
+    top: { slug: string; name: string; amount: number }[];
+  }[];
+}

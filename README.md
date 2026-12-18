@@ -86,6 +86,9 @@ uv run pge ingest donors --cycle 2026
 #     The company list and employer spellings are in
 #     seeds/companies/companies.csv; rebuild an extract with
 #     `pge extract companies --cycle 2026` (same 11 GB stream as donors).
+#     The same extract ties each company's money to candidates, which
+#     feeds the state map at /companies/map: how much of each state's
+#     House and Senate campaign money came from these companies.
 uv run pge ingest companies --cycle 2024
 uv run pge ingest companies --cycle 2026
 

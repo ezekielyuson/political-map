@@ -52,6 +52,29 @@ def ingest_cycle(
             for r in recipients
         ],
     )
+    by_state = {"candidates": 0}
+    cand_file = seed_dir / f"company_candidates_{cycle}.csv"
+    for table in ("company_candidates", "company_home"):
+        conn.execute(f"DELETE FROM {table} WHERE cycle = ?", (cycle,))
+    if cand_file.exists():
+        rows = _rows(cand_file)
+        conn.executemany(
+            "INSERT INTO company_candidates VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                (r["slug"], cycle, r["cand_id"], r["name"], r["party"] or None, r["office"],
+                 r["state"] or "US", r["district"] or None,
+                 int(r["people"]) * 100, int(r["pac"]) * 100)
+                for r in rows
+            ],
+        )
+        conn.executemany(
+            "INSERT INTO company_home VALUES (?, ?, ?, ?, ?)",
+            [
+                (r["slug"], cycle, r["state"], int(r["amount"]) * 100, int(r["donors"]))
+                for r in _rows(seed_dir / f"company_home_{cycle}.csv")
+            ],
+        )
+        by_state["candidates"] = len(rows)
     # Link big donors by the employer they reported.
     linked = 0
     for donor_id, employer in conn.execute(
@@ -62,4 +85,4 @@ def ingest_cycle(
             conn.execute("INSERT INTO company_donors VALUES (?, ?, ?)", (slug, cycle, donor_id))
             linked += 1
     return {"companies": len({r["slug"] for r in totals}), "recipients": len(recipients),
-            "big_donors": linked}
+            "big_donors": linked, **by_state}

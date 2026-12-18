@@ -100,6 +100,9 @@ export default async function CompaniesPage({
     return (
       <div className="space-y-2">
         <h1 className="text-2xl font-semibold text-ink">Companies</h1>
+        <p className="text-sm">
+          <Link href="/companies/map">See company money on a map, state by state →</Link>
+        </p>
         <p className="text-sm text-muted">No company data has been loaded yet.</p>
       </div>
     );

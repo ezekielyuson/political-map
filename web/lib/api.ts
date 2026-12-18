@@ -11,6 +11,8 @@ import type {
   CampaignListResponse,
   CampaignOverviewResponse,
   NewsHeatResponse,
+  CompanyMapResponse,
+  CompanyStateResponse,
   DisclosuresResponse,
   TradesOverview,
   VoteTradesResponse,
@@ -327,6 +329,25 @@ export async function getCompanies(
     if (v !== undefined && v !== "") params.set(k, String(v));
   }
   return jsonFetch<CompanyListResponse>(`/companies?${params.toString()}`);
+}
+
+export async function getCompanyMap(
+  opts: { cycle?: number; slug?: string; sector?: string } = {},
+): Promise<CompanyMapResponse> {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(opts)) {
+    if (v !== undefined && v !== "") params.set(k, String(v));
+  }
+  return jsonFetch<CompanyMapResponse>(`/companies/map?${params.toString()}`);
+}
+
+export async function getCompanyState(
+  code: string,
+  cycle?: number,
+): Promise<CompanyStateResponse> {
+  return jsonFetch<CompanyStateResponse>(
+    `/companies/states/${encodeURIComponent(code)}${cycle ? `?cycle=${cycle}` : ""}`,
+  );
 }
 
 export async function getCompany(slug: string): Promise<CompanyDetailResponse | null> {

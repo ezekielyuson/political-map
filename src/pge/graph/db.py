@@ -20,7 +20,7 @@ DEFAULT_DB_PATH = Path("data/pge.db")
 
 # Bumped whenever the schema changes; ``init_db`` writes this into ``meta``
 # so we can detect mismatches before they corrupt anything.
-SCHEMA_VERSION = 12
+SCHEMA_VERSION = 13
 
 _SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -270,6 +270,34 @@ CREATE TABLE IF NOT EXISTS company_recipients (
     amount        INTEGER NOT NULL,
     gifts         INTEGER NOT NULL,
     PRIMARY KEY (slug, cycle, grp, recipient_id)
+) WITHOUT ROWID;
+
+-- Money from a company's people and PAC to each candidate's own campaign
+-- (cents), with the seat the candidate is running for.
+CREATE TABLE IF NOT EXISTS company_candidates (
+    slug      TEXT NOT NULL,
+    cycle     INTEGER NOT NULL,
+    cand_id   TEXT NOT NULL,
+    name      TEXT NOT NULL,
+    party     TEXT,
+    office    TEXT NOT NULL,               -- H | S | P
+    state     TEXT NOT NULL,               -- "US" for presidential candidates
+    district  TEXT,
+    people    INTEGER NOT NULL,
+    pac       INTEGER NOT NULL,
+    PRIMARY KEY (slug, cycle, cand_id)
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS idx_company_candidates_state ON company_candidates(cycle, state);
+
+-- Where the company's donating employees live.
+CREATE TABLE IF NOT EXISTS company_home (
+    slug    TEXT NOT NULL,
+    cycle   INTEGER NOT NULL,
+    state   TEXT NOT NULL,
+    amount  INTEGER NOT NULL,
+    donors  INTEGER NOT NULL,
+    PRIMARY KEY (slug, cycle, state)
 ) WITHOUT ROWID;
 
 -- People on the big-donor list who named the company as their employer.

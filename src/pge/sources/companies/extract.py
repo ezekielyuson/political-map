@@ -60,8 +60,11 @@ def is_executive(occupation: str) -> bool:
     return bool(_EXEC.search(occupation.upper()))
 
 
-def gifts_from_lines(lines: Iterable[bytes]) -> Iterator[Gift]:
-    """Individuals' gifts from ``itcont.txt``, memo and conduit rows dropped."""
+def gifts_from_lines(lines: Iterable[bytes], with_state: bool = False) -> Iterator[tuple]:
+    """Individuals' gifts from ``itcont.txt``, memo and conduit rows dropped.
+
+    With ``with_state`` each row also carries the donor's state, before the
+    donor's name, which is the shape ``by_candidate`` reads."""
     for line in lines:
         p = line.split(b"|", 19)
         if len(p) < 19 or p[6] != b"IND" or p[18] == b"X" or not p[11].strip():
@@ -73,10 +76,9 @@ def gifts_from_lines(lines: Iterable[bytes]) -> Iterator[Gift]:
             amount = int(p[14])
         except ValueError:
             continue
-        yield (
-            p[11].decode("latin-1"), p[12].decode("latin-1"), p[0].decode(),
-            amount, kind, p[7].decode("latin-1"),
-        )
+        head = (p[11].decode("latin-1"), p[12].decode("latin-1"), p[0].decode(), amount, kind)
+        state = (p[9].decode("latin-1"),) if with_state else ()
+        yield (*head, *state, p[7].decode("latin-1"))
 
 
 def candidates(cn_zip: Path) -> dict[str, tuple[str, str]]:
@@ -208,6 +210,106 @@ def build(
                 }
             )
     return totals, recipients
+
+
+CANDIDATE_FIELDS = ["slug", "cand_id", "name", "party", "office", "state", "district",
+                    "people", "pac"]
+HOME_FIELDS = ["slug", "state", "amount", "donors"]
+
+
+def committee_candidates(cm_zip: Path) -> dict[str, str]:
+    """Committee id -> candidate id, for candidates' own campaign committees."""
+    out = {}
+    with zipfile.ZipFile(cm_zip) as archive, archive.open(archive.namelist()[0]) as f:
+        for line in io.TextIOWrapper(f, encoding="latin-1"):
+            p = line.rstrip("\n").split("|")
+            # Principal (P) or authorized (A) committee of a House, Senate or
+            # presidential candidate; joint fundraising committees are left out.
+            if len(p) > 14 and p[9] in {"H", "S", "P"} and p[8] in {"P", "A"} and p[14].strip():
+                out[p[0]] = p[14].strip()
+    return out
+
+
+def candidate_seats(cn_zip: Path) -> dict[str, dict[str, str]]:
+    """Candidate id -> name, party, office (H, S or P), state and district."""
+    out = {}
+    with zipfile.ZipFile(cn_zip) as archive, archive.open(archive.namelist()[0]) as f:
+        for line in io.TextIOWrapper(f, encoding="latin-1"):
+            p = line.split("|")
+            if len(p) > 6:
+                out[p[0]] = {
+                    "name": display_name(p[1]),
+                    "party": {"DEM": "DEM", "DFL": "DEM", "REP": "REP"}.get(p[2].strip(), p[2].strip()),
+                    "office": p[5].strip(), "state": p[4].strip(), "district": p[6].strip(),
+                }
+    return out
+
+
+def by_candidate(
+    gifts: Iterable[tuple],
+    matcher: Matcher,
+    pas2_rows: Iterable[list[str]],
+    pacs: dict[str, str],
+    committee_cands: dict[str, str],
+    seats: dict[str, dict[str, str]],
+) -> tuple[list[dict], list[dict]]:
+    """Money from each company to each candidate, and where the company's
+    donors live.
+
+    ``gifts`` rows are (employer, occupation, committee, amount, kind,
+    donor state, donor name). Only gifts to a candidate's own committee are
+    tied to a candidate; money to parties, super PACs and joint fundraising
+    committees is not, so these figures are lower than the company totals.
+    """
+    people: Counter[tuple[str, str]] = Counter()
+    pac: Counter[tuple[str, str]] = Counter()
+    home: dict[tuple[str, str], list] = defaultdict(lambda: [0, set()])
+    for employer, _occupation, cmte, amount, kind, state, donor in gifts:
+        slug = matcher.match(employer)
+        if slug is None or pacs.get(cmte) == slug:
+            continue
+        if kind.startswith("2") and kind.endswith("Y"):
+            amount = -abs(amount)
+        slot = home[(slug, state.strip().upper())]
+        slot[0] += amount
+        slot[1].add(donor.upper().strip())
+        cand = committee_cands.get(cmte)
+        if cand:
+            people[(slug, cand)] += amount
+    for p in pas2_rows:
+        slug = pacs.get(p[0])
+        if slug is None or len(p) < 20 or p[5] != "24K" or p[19] == "X":
+            continue
+        try:
+            pac[(slug, p[16])] += int(p[14])
+        except ValueError:
+            continue
+    rows = []
+    for slug, cand in sorted(set(people) | set(pac)):
+        seat = seats.get(cand)
+        gave, pac_gave = people.get((slug, cand), 0), pac.get((slug, cand), 0)
+        if seat is None or gave + pac_gave <= 0:
+            continue
+        rows.append({"slug": slug, "cand_id": cand, **seat, "people": max(gave, 0),
+                     "pac": max(pac_gave, 0)})
+    homes = [
+        {"slug": slug, "state": state, "amount": amount, "donors": len(donors)}
+        for (slug, state), (amount, donors) in sorted(home.items())
+        if len(state) == 2 and amount > 0
+    ]
+    return rows, homes
+
+
+def write_candidate_seeds(rows: list[dict], homes: list[dict], seed_dir: Path, cycle: int) -> None:
+    seed_dir.mkdir(parents=True, exist_ok=True)
+    for name, fields, data in (
+        (f"company_candidates_{cycle}.csv", CANDIDATE_FIELDS, rows),
+        (f"company_home_{cycle}.csv", HOME_FIELDS, homes),
+    ):
+        with (seed_dir / name).open("w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(data)
 
 
 def write_seeds(totals: list[dict], recipients: list[dict], seed_dir: Path, cycle: int) -> None:

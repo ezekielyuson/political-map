@@ -495,12 +495,23 @@ def extract_companies_cmd(
     )
     pas2 = _iter_zip_rows(_download(_bulk_url(cycle, "pas2"), cache_dir), "itpas2.txt", PAS2_COLS)
     lines = rows.open("rb") if rows else donors_extract.remote_lines(cycle)
+    # One pass over the stream: keep only the tracked companies' gifts (a
+    # small part of the file) so both summaries can read them.
+    gifts = [
+        g for g in extract.gifts_from_lines(lines, with_state=True) if matcher.match(g[0])
+    ]
+    pacs = extract.company_pacs(cm_zip, matcher)
+    pas2_rows = [[r[c] for c in PAS2_COLS] for r in pas2 if r["CMTE_ID"] in pacs]
     totals, recipients = extract.build(
-        extract.gifts_from_lines(lines), matcher, cm, leans,
-        ([r[c] for c in PAS2_COLS] for r in pas2),
-        extract.company_pacs(cm_zip, matcher), extract.candidates(cn_zip),
+        ((*g[:5], g[6]) for g in gifts), matcher, cm, leans, pas2_rows, pacs,
+        extract.candidates(cn_zip),
     )
     extract.write_seeds(totals, recipients, seed_dir, cycle)
+    by_cand, homes = extract.by_candidate(
+        gifts, matcher, pas2_rows, pacs,
+        extract.committee_candidates(cm_zip), extract.candidate_seats(cn_zip),
+    )
+    extract.write_candidate_seeds(by_cand, homes, seed_dir, cycle)
     typer.echo(json.dumps({"companies": len({t["slug"] for t in totals})}))
 
 

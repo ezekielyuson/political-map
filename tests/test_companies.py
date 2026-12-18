@@ -126,3 +126,77 @@ def test_endpoints(tmp_path, registry):
     assert cycle["recipients"]["staff"][0]["name"] == "DEM PARTY"
     assert cycle["recipients"]["pac"][0]["recipient_id"] == "H1"
     assert client.get("/companies/nope").status_code == 404
+
+
+def by_candidate(registry):
+    gifts = [
+        ("ACME", "ENGINEER", "CH1", 500, "15", "WV", "A, ANN"),
+        ("ACME", "ENGINEER", "CH1", 300, "15", "CA", "B, BOB"),
+        ("ACME", "ENGINEER", "CH1", -100, "22Y", "CA", "B, BOB"),  # refund
+        ("ACME", "CEO", "CP1", 1000, "15", "CA", "D, DEE"),  # presidential
+        ("ACME", "ENGINEER", "CPARTY", 700, "15", "CA", "B, BOB"),  # not a candidate
+        ("ACME", "ENGINEER", "CPAC", 999, "15", "CA", "A, ANN"),  # own PAC: left out
+        ("OTHER CO", "CEO", "CH1", 9999, "15", "WV", "E, EVE"),
+    ]
+    pas2 = [
+        ["CPAC"] + [""] * 4 + ["24K"] + [""] * 8 + ["5000", "", "H1"] + [""] * 5,
+        ["CPAC"] + [""] * 4 + ["24K"] + [""] * 8 + ["2500", "", "S2"] + [""] * 5,
+        ["CPAC"] + [""] * 4 + ["24A"] + [""] * 8 + ["9", "", "S2"] + [""] * 5,
+    ]
+    seats = {
+        "H1": {"name": "Rae Red", "party": "REP", "office": "H", "state": "WV", "district": "01"},
+        "S2": {"name": "Bo Blue", "party": "DEM", "office": "S", "state": "WV", "district": "00"},
+        "P1": {"name": "Pat Prez", "party": "DEM", "office": "P", "state": "US", "district": "00"},
+    }
+    return extract.by_candidate(
+        gifts, Matcher(registry), pas2, {"CPAC": "acme"}, {"CH1": "H1", "CP1": "P1"}, seats
+    )
+
+
+def test_gifts_from_lines_with_state():
+    line = b"C1|N|Q1|P|1|15|IND|DOE, JO|CITY|WV|25301|ACME|ENGINEER|01012025|250|||||\n"
+    assert list(extract.gifts_from_lines([line])) == [
+        ("ACME", "ENGINEER", "C1", 250, "15", "DOE, JO")
+    ]
+    assert list(extract.gifts_from_lines([line], with_state=True)) == [
+        ("ACME", "ENGINEER", "C1", 250, "15", "WV", "DOE, JO")
+    ]
+
+
+def test_by_candidate(registry):
+    rows, homes = by_candidate(registry)
+    got = {r["cand_id"]: (r["people"], r["pac"]) for r in rows}
+    assert got == {"H1": (700, 5000), "P1": (1000, 0), "S2": (0, 2500)}
+    assert {(h["state"], h["amount"], h["donors"]) for h in homes} == {
+        ("WV", 500, 1), ("CA", 1900, 2),
+    }
+
+
+def test_map_endpoints(tmp_path, registry):
+    totals, recipients = build(registry)
+    extract.write_seeds(totals, recipients, tmp_path, 2024)
+    extract.write_candidate_seeds(*by_candidate(registry), tmp_path, 2024)
+    db_path = tmp_path / "pge.db"
+    init_db(db_path)
+    with GraphDB.open(db_path) as db:
+        assert ingest_cycle(db, 2024, tmp_path, registry)["candidates"] == 3
+    client = TestClient(create_app(db_path))
+
+    data = client.get("/companies/map").json()
+    assert data["cycle"] == 2024
+    assert data["presidential"] == 100000  # cents; kept off the state map
+    assert [s["state"] for s in data["states"]] == ["WV"]
+    wv = data["states"][0]
+    assert (wv["amount"], wv["people"], wv["pac"]) == (820000, 70000, 750000)
+    assert (wv["to_dem"], wv["to_rep"], wv["candidates"]) == (250000, 570000, 2)
+    assert wv["share"] is None  # no campaign totals loaded to compare against
+    assert client.get("/companies/map?slug=nope").status_code == 404
+    one = client.get("/companies/map?slug=acme").json()
+    assert one["company"]["slug"] == "acme"
+    assert {h["state"] for h in one["home"]} == {"WV", "CA"}
+
+    state = client.get("/companies/states/wv").json()
+    assert state["total"] == 820000
+    assert state["companies"][0]["slug"] == "acme"
+    assert [c["name"] for c in state["candidates"]] == ["Rae Red", "Bo Blue"]
+    assert client.get("/companies/states/ZZ").json()["total"] == 0
