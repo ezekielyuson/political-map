@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Pager, PositionTally, formatDate } from "@/components/vote-bits";
+import { Pager, PositionTally, formatDate, sponsorLabel } from "@/components/vote-bits";
 import { getBills } from "@/lib/api";
 import type { BillsResponse } from "@/lib/types";
 
@@ -29,8 +29,9 @@ export default async function BillsPage({
         <h1 className="text-2xl font-semibold text-ink">Bills on the floor</h1>
         <p className="max-w-2xl text-sm text-muted">
           Bills and resolutions that have had a recorded vote, ordered by
-          their most recent one. Bills still in committee, or passed without
-          a recorded vote, are not listed here.
+          their most recent one, with what each would do. Bills still in committee,
+          or passed without a recorded vote, are not listed here. Descriptions are
+          the Congressional Research Service&apos;s official summaries.
         </p>
       </div>
 
@@ -51,15 +52,25 @@ export default async function BillsPage({
                 className="grid gap-x-6 gap-y-1 p-4 sm:grid-cols-[1fr_240px]"
               >
                 <div className="min-w-0">
-                  <div className="text-xs text-muted">{b.measure}</div>
+                  <div className="text-xs text-muted">
+                    {[b.measure, b.policy_area].filter(Boolean).join(" · ")}
+                  </div>
                   <Link
                     href={`/votes?measure=${encodeURIComponent(b.measure)}`}
                     className="font-medium leading-snug"
                   >
                     {b.title ?? b.measure}
                   </Link>
-                  <div className="text-sm text-muted">
-                    {b.roll_calls} recorded {b.roll_calls === 1 ? "vote" : "votes"}
+                  {b.description && (
+                    <p className="mt-1 text-sm leading-snug text-slate-700">{b.description}</p>
+                  )}
+                  <div className="mt-1 text-sm text-muted">
+                    {[
+                      sponsorLabel(b) ? `Sponsored by ${sponsorLabel(b)}` : null,
+                      `${b.roll_calls} recorded ${b.roll_calls === 1 ? "vote" : "votes"}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </div>
                 </div>
                 <div className="text-sm">

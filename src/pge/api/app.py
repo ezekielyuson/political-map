@@ -30,7 +30,7 @@ from typing import Annotated, Any
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from pge.api import campaigns, companies, donors
+from pge.api import bills, campaigns, companies, donors
 from pge.graph.db import DEFAULT_DB_PATH, GraphDB
 from pge.graph.queries import (
     NodeView,
@@ -589,7 +589,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             (*params, limit, offset),
         ).fetchall()
         return {
-            "votes": [dict(r) for r in rows],
+            "votes": bills.describe(db, [dict(r) for r in rows]),
             "total": total,
             "limit": limit,
             "offset": offset,
@@ -634,6 +634,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
 
         return {
             "vote": dict(row),
+            "bill": bills.get(db, row["congress"], row["measure"]),
             "members": members,
             "by_party": tally("party"),
             "by_state": tally("state"),
@@ -683,7 +684,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             (limit, offset),
         ).fetchall()
         return {
-            "bills": [dict(r) for r in rows],
+            "bills": bills.describe(db, [dict(r) for r in rows]),
             "total": total,
             "limit": limit,
             "offset": offset,
@@ -727,7 +728,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             (canonical.id, *params, limit, offset),
         ).fetchall()
         return {
-            "votes": [dict(r) for r in rows],
+            "votes": bills.describe(db, [dict(r) for r in rows]),
             "positions": positions,
             "limit": limit,
             "offset": offset,
@@ -760,7 +761,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             """,
             (*ids, limit),
         ).fetchall()
-        return {"code": code, "votes": [dict(r) for r in rows]}
+        return {"code": code, "votes": bills.describe(db, [dict(r) for r in rows])}
 
     def _has_table(db: GraphDB, name: str) -> bool:
         return (

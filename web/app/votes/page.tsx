@@ -144,6 +144,9 @@ export default async function VotesPage({
                     {v.title ?? v.question}
                   </Link>
                   <div className="text-sm text-muted">{v.question}</div>
+                  {v.description && (
+                    <p className="mt-1 text-sm leading-snug text-slate-700">{v.description}</p>
+                  )}
                 </div>
                 <div>
                   <div className="text-sm font-medium text-ink">{v.result}</div>

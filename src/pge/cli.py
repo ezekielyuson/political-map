@@ -477,6 +477,24 @@ def extract_companies_cmd(
     typer.echo(json.dumps({"companies": len({t["slug"] for t in totals})}))
 
 
+@ingest_app.command("bills")
+def ingest_bills_cmd(
+    cache_dir: Annotated[
+        Path, typer.Option("--cache", help="Where downloaded bill status files are kept.")
+    ] = Path("data/bills"),
+    path: PathOpt = DEFAULT_DB_PATH,
+) -> None:
+    """Fetch a description of every bill that has had a roll-call vote:
+    title, sponsor, and the Congressional Research Service's summary. No
+    API key. Run `pge ingest votes` first."""
+    from pge.sources.bills import ingest as bills_ingest
+
+    init_db(path)
+    with GraphDB.open(path) as db:
+        result = bills_ingest.ingest(db, cache_dir)
+    typer.echo(json.dumps(result, sort_keys=True))
+
+
 @ingest_app.command("lda")
 def ingest_lda(
     year: Annotated[

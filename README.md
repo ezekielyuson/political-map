@@ -44,6 +44,10 @@ uv run pge ingest lda      --year 2024 --period q2
 uv run pge ingest congress --entity bootstrap   # members + Senate id mapping
 uv run pge ingest votes --year 2026
 
+# 4b2. what each voted-on bill does: title, sponsor and the Congressional
+#      Research Service's summary (no API key; govinfo.gov bulk data)
+uv run pge ingest bills
+
 # 4c. governors, state legislators and mayors (no API key; Open States, CC0)
 uv run pge ingest officials
 

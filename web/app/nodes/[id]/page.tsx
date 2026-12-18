@@ -117,6 +117,9 @@ export default async function NodePage({ params }: PageProps) {
                   <div className="text-xs text-muted">
                     {formatDate(v.voted_at)} · {v.question} · {v.result}
                   </div>
+                  {v.description && (
+                    <p className="mt-0.5 text-xs leading-snug text-slate-700">{v.description}</p>
+                  )}
                 </div>
               </li>
             ))}

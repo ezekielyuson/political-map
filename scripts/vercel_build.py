@@ -70,6 +70,8 @@ def main() -> int:
             pge("ingest", "votes", "--year", str(y), "--legislators-cache", ref, "--cache", votes)
             for y in range(first_year, this_year + 1)
         ),
+        # What each voted-on bill does; needs the votes above.
+        "bills": lambda: pge("ingest", "bills", "--cache", str(DATA / "bills")),
         "officials": lambda: pge("ingest", "officials", "--cache", str(DATA / "openstates")),
         "elections": lambda: pge("ingest", "elections", "--cache", str(DATA / "elections")),
     }

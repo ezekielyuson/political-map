@@ -888,6 +888,9 @@ function StatePanel({
                   {v.chamber === "house" ? "House" : "Senate"} ·{" "}
                   {formatDate(v.voted_at)} · {v.question} · {v.result}
                 </div>
+                {v.description && (
+                  <p className="mt-0.5 text-xs leading-snug text-slate-700">{v.description}</p>
+                )}
                 <PositionTally
                   label="This delegation"
                   yea={v.delegation_yea}

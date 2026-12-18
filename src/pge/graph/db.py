@@ -20,7 +20,7 @@ DEFAULT_DB_PATH = Path("data/pge.db")
 
 # Bumped whenever the schema changes; ``init_db`` writes this into ``meta``
 # so we can detect mismatches before they corrupt anything.
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 _SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -278,6 +278,28 @@ CREATE TABLE IF NOT EXISTS company_donors (
     cycle     INTEGER NOT NULL,
     donor_id  TEXT NOT NULL,
     PRIMARY KEY (slug, cycle, donor_id)
+) WITHOUT ROWID;
+
+-- What each voted-on bill does (see pge.sources.bills).
+CREATE TABLE IF NOT EXISTS bills (
+    congress            INTEGER NOT NULL,
+    measure             TEXT NOT NULL,     -- as in roll_calls.measure, e.g. "H.R. 747"
+    title               TEXT,
+    summary             TEXT,              -- Congressional Research Service, plain text
+    summary_stage       TEXT,              -- e.g. "Introduced in House"
+    summary_date        TEXT,
+    policy_area         TEXT,
+    sponsor_id          TEXT,              -- pol:<bioguide>
+    sponsor_name        TEXT,
+    sponsor_party       TEXT,
+    sponsor_state       TEXT,
+    cosponsors          INTEGER NOT NULL,
+    introduced          TEXT,
+    latest_action       TEXT,
+    latest_action_date  TEXT,
+    url                 TEXT,              -- the bill's page on congress.gov
+    source_url          TEXT NOT NULL,
+    PRIMARY KEY (congress, measure)
 ) WITHOUT ROWID;
 """
 

@@ -189,6 +189,34 @@ export interface RollCall {
   present: number;
   not_voting: number;
   source_url: string;
+  // From the bill's official summary; absent for nominations and for bills
+  // too new to have one.
+  description?: string | null;
+  policy_area?: string | null;
+  sponsor_id?: string | null;
+  sponsor_name?: string | null;
+  sponsor_party?: string | null;
+  sponsor_state?: string | null;
+}
+
+export interface BillDetail {
+  congress: number;
+  measure: string;
+  title: string | null;
+  summary: string | null;
+  summary_stage: string | null;
+  summary_date: string | null;
+  policy_area: string | null;
+  sponsor_id: string | null;
+  sponsor_name: string | null;
+  sponsor_party: string | null;
+  sponsor_state: string | null;
+  cosponsors: number;
+  introduced: string | null;
+  latest_action: string | null;
+  latest_action_date: string | null;
+  url: string | null;
+  source_url: string;
 }
 
 export interface VoteListResponse {
@@ -210,6 +238,7 @@ export interface VoteMember {
 
 export interface VoteDetailResponse {
   vote: RollCall;
+  bill: BillDetail | null;
   members: VoteMember[];
   by_party: (PositionCounts & { party: string })[];
   by_state: (PositionCounts & { state: string })[];
@@ -227,6 +256,12 @@ export interface Bill {
   last_result: string;
   last_yeas: number;
   last_nays: number;
+  description?: string | null;
+  policy_area?: string | null;
+  sponsor_id?: string | null;
+  sponsor_name?: string | null;
+  sponsor_party?: string | null;
+  sponsor_state?: string | null;
 }
 
 export interface BillsResponse {

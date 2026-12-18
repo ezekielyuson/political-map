@@ -4,7 +4,9 @@ import {
   POSITION_LABEL,
   PositionBadge,
   PositionTally,
+  explainQuestion,
   formatDate,
+  sponsorLabel,
 } from "@/components/vote-bits";
 import { VoteMap } from "@/components/vote-map";
 import { getVote } from "@/lib/api";
@@ -29,7 +31,9 @@ export default async function VotePage({ params }: PageProps) {
   const { id } = await params;
   const data = await getVote(decodeURIComponent(id));
   if (!data) notFound();
-  const { vote, members, by_party, by_state } = data;
+  const { vote, bill, members, by_party, by_state } = data;
+  const meaning = explainQuestion(vote.question);
+  const sponsor = bill ? sponsorLabel(bill) : null;
 
   const groups = ORDER.map((position) => ({
     position,
@@ -48,6 +52,12 @@ export default async function VotePage({ params }: PageProps) {
           {vote.title ?? vote.question}
         </h1>
         <p className="mt-1 text-sm text-muted">{vote.question}</p>
+        {meaning && (
+          <p className="mt-2 max-w-3xl text-sm text-slate-700">
+            <span className="font-medium text-ink">What this vote decides: </span>
+            {meaning}
+          </p>
+        )}
 
         <div className="mt-4 grid gap-6 sm:grid-cols-[1fr_1fr]">
           <div>
@@ -85,6 +95,61 @@ export default async function VotePage({ params }: PageProps) {
           </a>
         </div>
       </section>
+
+      {bill && (bill.summary || bill.latest_action) && (
+        <section className="rounded-lg border border-slate-200 bg-white p-6">
+          <h2 className="text-xl font-semibold text-ink">What {bill.measure} does</h2>
+          <p className="mt-1 text-xs text-muted">
+            {[
+              bill.policy_area,
+              sponsor ? `Sponsored by ${sponsor}` : null,
+              bill.cosponsors > 0
+                ? `${bill.cosponsors} ${bill.cosponsors === 1 ? "cosponsor" : "cosponsors"}`
+                : null,
+              bill.introduced ? `introduced ${formatDate(bill.introduced)}` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+          {bill.summary ? (
+            <div className="mt-3 max-w-3xl space-y-3 text-sm leading-relaxed text-slate-700">
+              {bill.summary.split("\n\n").map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-3 text-sm text-muted">
+              No official summary has been published for this measure yet.
+            </p>
+          )}
+          {bill.latest_action && (
+            <p className="mt-4 max-w-3xl text-sm text-slate-700">
+              <span className="font-medium text-ink">Where it stands: </span>
+              {bill.latest_action}
+              {bill.latest_action_date ? ` (${formatDate(bill.latest_action_date)})` : ""}
+            </p>
+          )}
+          <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+            {bill.summary && (
+              <span>
+                Summary by the Congressional Research Service
+                {bill.summary_stage ? `, of the version ${bill.summary_stage.toLowerCase()}` : ""}
+                . Later amendments may not be reflected.
+              </span>
+            )}
+            {bill.sponsor_id && (
+              <Link href={`/nodes/${encodeURIComponent(bill.sponsor_id)}`}>
+                Sponsor&apos;s profile
+              </Link>
+            )}
+            {bill.url && (
+              <a href={bill.url} target="_blank" rel="noreferrer">
+                Full text and history on congress.gov ↗
+              </a>
+            )}
+          </p>
+        </section>
+      )}
 
       <section>
         <h2 className="mb-3 text-xl font-semibold text-ink">By state</h2>

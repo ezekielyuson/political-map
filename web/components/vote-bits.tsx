@@ -120,3 +120,45 @@ export function Pager({
     </div>
   );
 }
+
+// What a recorded vote decides, in plain words, from the wording of the
+// question the chamber put. Returns null for wordings not listed here.
+const QUESTIONS: [RegExp, string][] = [
+  [/veto|objections of the president/i, "A vote on passing the measure over the President\u2019s veto. It needs two-thirds to succeed."],
+  [/suspend the rules/i, "A fast-track vote to pass the measure with limited debate and no amendments. It needs two-thirds to succeed."],
+  [/previous question/i, "A procedural vote to end debate and move straight to a vote. Voting no would open the measure to changes."],
+  [/recommit|commit/i, "A vote to send the measure back to committee, usually the minority\u2019s last attempt to change or stop it."],
+  [/cloture/i, "A vote to end debate so the Senate can move to a final decision. Most need 60 votes."],
+  [/motion to proceed/i, "A vote on whether to start considering the measure. It does not pass or reject it."],
+  [/motion to table|to table/i, "A vote to set the matter aside. If it passes, the matter is dead."],
+  [/motion to discharge/i, "A vote to pull the measure out of committee so the full chamber can take it up."],
+  [/point of order|decision of the chair|germane/i, "A vote on whether the chamber\u2019s rules allow what is being proposed."],
+  [/motion to adjourn/i, "A vote on ending the day\u2019s session, often used to delay other business."],
+  [/conference report/i, "A vote on the final version agreed between the House and Senate."],
+  [/nomination/i, "A vote on confirming the nominee."],
+  [/amendment/i, "A vote on a proposed change to the measure, not on the measure itself."],
+  [/passage|on the joint resolution|on the bill|concurrent resolution|motion to concur|concur in/i, "A vote on passing the measure."],
+  [/agreeing to the resolution|on the resolution/i, "A vote on adopting the resolution."],
+  [/election of the speaker/i, "The vote to choose the Speaker of the House."],
+  [/quorum/i, "A roll call to record which members are present. Nothing is decided."],
+];
+
+export function explainQuestion(question: string): string | null {
+  for (const [pattern, text] of QUESTIONS) if (pattern.test(question)) return text;
+  return null;
+}
+
+const PARTY_LETTER: Record<string, string> = { R: "R", D: "D", I: "I", ID: "I" };
+
+// "Andy Barr (R-KY)", linked to their profile when we have one.
+export function sponsorLabel(b: {
+  sponsor_name?: string | null;
+  sponsor_party?: string | null;
+  sponsor_state?: string | null;
+}): string | null {
+  if (!b.sponsor_name) return null;
+  const tag = [PARTY_LETTER[b.sponsor_party ?? ""] ?? b.sponsor_party, b.sponsor_state]
+    .filter(Boolean)
+    .join("-");
+  return tag ? `${b.sponsor_name} (${tag})` : b.sponsor_name;
+}
