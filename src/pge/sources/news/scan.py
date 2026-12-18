@@ -1,8 +1,9 @@
-"""Count how often members of Congress are named by major news outlets.
+"""Count how often national politicians are named by major news outlets.
 
 Every few hours a scheduled job (``.github/workflows/news.yml``) reads the
 politics feeds of the outlets below and records which current members of
-Congress each new article names. The record is a small file committed to
+Congress, governors, and the President and Vice President each new article
+names (the last three come from ``seeds/news/executives.csv``). The record is a small file committed to
 the repository, ``seeds/news/mentions.csv``: date, outlet, member, the
 headline and a link to the article. No article text is kept.
 
@@ -15,7 +16,9 @@ How a member is matched:
 
 A last name alone is never enough, so a member mentioned only as "Johnson"
 further down an article is missed when the feed carries just the headline
-and summary. Feeds differ in how much text they include, so counts are a
+and summary. The one exception is the sitting President, whom headlines
+call by surname alone ("Trump signs ..."); "Trump Jr." and the like are
+not counted. Feeds differ in how much text they include, so counts are a
 measure of attention, not an exact tally. An article counts once per
 member however many times it names them.
 
@@ -37,6 +40,11 @@ from pathlib import Path
 
 import httpx
 import yaml
+
+from pge.graph.ingest import upsert_node
+from pge.schema.nodes import PoliticianNode
+from pge.sources.news.executives import EXECUTIVES
+from pge.sources.news.executives import read as read_executives
 
 FEEDS: dict[str, list[str]] = {
     "New York Times": ["https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml"],
@@ -62,6 +70,13 @@ _TAG = re.compile(r"<[^>]+>")
 _SENATE_TITLES = r"Sen\.|Sens\.|Senator|Senators"
 _HOUSE_TITLES = r"Rep\.|Reps\.|Representative|Congressman|Congresswoman"
 _ANY_TITLES = r"Speaker|Leader|Whip|Chairman|Chairwoman|Chair"
+_EXEC_TITLES = {
+    "governor": r"Gov\.|Govs\.|Governor|Governors",
+    "president": r"President",
+    "vice_president": r"Vice President|VP",
+}
+# After the President's surname these mean someone or something else.
+_NOT_PRESIDENT = r"Jr|Organization|Org|Media|Tower|Hotel|family|administration official"
 
 
 @dataclass(frozen=True)
@@ -74,13 +89,24 @@ class Article:
 
 
 class NameIndex:
-    """Finds members of Congress named in a piece of text."""
+    """Finds tracked politicians named in a piece of text."""
 
-    def __init__(self, legislators: list[dict]) -> None:
+    def __init__(self, legislators: list[dict], executives: list[dict] | None = None) -> None:
         full: dict[str, set[str]] = defaultdict(set)
         by_last: dict[str, dict[str, set[str]]] = {
-            "sen": defaultdict(set), "rep": defaultdict(set), "any": defaultdict(set),
+            key: defaultdict(set) for key in ("sen", "rep", "any", *_EXEC_TITLES)
         }
+        president = None
+        for person in executives or []:
+            pid, last = person["id"], person["last"]
+            for first in {person["first"], person.get("nickname")} - {None, ""}:
+                # "J.D. Vance" is as often written "JD Vance".
+                for variant in {first, first.replace(".", ""), first.replace(".", "").replace(" ", "")}:
+                    full[f"{variant} {last}"].add(pid)
+            full[person["name"]].add(pid)
+            by_last[person["office"]][last].add(pid)
+            if person["office"] == "president":
+                president = (pid, last)
         for person in legislators:
             pid = f"pol:{person['id']['bioguide']}"
             name = person["name"]
@@ -99,15 +125,28 @@ class NameIndex:
             for key, names in by_last.items()
         }
         self._full_re = self._alternation(self._full)
+        titles = {"sen": _SENATE_TITLES, "rep": _HOUSE_TITLES, "any": _ANY_TITLES, **_EXEC_TITLES}
         self._titled_re = {
-            "sen": self._titled_pattern(_SENATE_TITLES, self._titled["sen"]),
-            "rep": self._titled_pattern(_HOUSE_TITLES, self._titled["rep"]),
-            "any": self._titled_pattern(_ANY_TITLES, self._titled["any"]),
+            key: self._titled_pattern(titles[key], names)
+            for key, names in self._titled.items()
+            if names
         }
+        self._president = president[0] if president else None
+        # "Donald Trump Jr." and "the Trump Organization" are removed before
+        # matching, then the surname alone counts.
+        self._not_president_re = self._president_re = None
+        if president:
+            last = re.escape(president[1])
+            self._not_president_re = re.compile(
+                rf"(?:[A-Z][\w.]*\s+)?{last}\s+(?:{_NOT_PRESIDENT})\b"
+            )
+            self._president_re = re.compile(rf"(?<![\w-]){last}(?![\w-])")
 
     @staticmethod
     def _alternation(names: dict[str, str]) -> re.Pattern[str]:
         longest_first = sorted(names, key=len, reverse=True)
+        if not names:
+            return re.compile(r"(?!)")
         return re.compile(r"(?<![\w-])(" + "|".join(map(re.escape, longest_first)) + r")(?![\w-])")
 
     @staticmethod
@@ -121,9 +160,13 @@ class NameIndex:
         )
 
     def find(self, text: str) -> set[str]:
+        if self._not_president_re:
+            text = self._not_president_re.sub(" ", text)
         found = {self._full[m] for m in self._full_re.findall(text)}
         for key, pattern in self._titled_re.items():
             found.update(self._titled[key][m] for m in pattern.findall(text))
+        if self._president_re and self._president_re.search(text):
+            found.add(self._president)
         return found
 
 
@@ -215,10 +258,12 @@ def write_mentions(rows: list[dict], path: Path = MENTIONS) -> None:
         writer.writerows(rows)
 
 
-def scan(legislators_yaml: Path, path: Path = MENTIONS) -> dict[str, int]:
+def scan(
+    legislators_yaml: Path, path: Path = MENTIONS, executives_path: Path = EXECUTIVES
+) -> dict[str, int]:
     """Read the feeds and add what is new to the mentions file."""
     today = datetime.now(UTC).date()
-    index = NameIndex(load_legislators(legislators_yaml))
+    index = NameIndex(load_legislators(legislators_yaml), read_executives(executives_path))
     articles, failed = fetch_articles(today)
     before = read_mentions(path)
     after = merge(before, articles, index, today)
@@ -231,12 +276,30 @@ def scan(legislators_yaml: Path, path: Path = MENTIONS) -> dict[str, int]:
     }
 
 
-def ingest(db, path: Path = MENTIONS) -> dict[str, int]:
+def ingest(db, path: Path = MENTIONS, executives_path: Path = EXECUTIVES) -> dict[str, int]:
     """Load the mentions file into the database, replacing what was there."""
     rows = read_mentions(path)
+    tracked = read_executives(executives_path)
+    db.conn.execute("DELETE FROM news_executives")
+    db.conn.executemany(
+        "INSERT OR REPLACE INTO news_executives VALUES (?, ?, ?, ?, ?)",
+        [(e["id"], e["name"], e["office"], e["state"] or None, e["party"] or None) for e in tracked],
+    )
+    for e in tracked:
+        # So each has a profile page even where the officials step has not run.
+        if db.conn.execute("SELECT 1 FROM nodes WHERE id = ?", (e["id"],)).fetchone() is None:
+            federal = e["office"] != "governor"
+            upsert_node(
+                db,
+                PoliticianNode(
+                    id=e["id"], name=e["name"], state=e["state"] or None, party=e["party"] or None,
+                    chamber="executive" if federal else None,
+                    level="federal" if federal else "state", office=e["office"],
+                ),
+            )
     db.conn.execute("DELETE FROM news_mentions")
     db.conn.executemany(
         "INSERT OR IGNORE INTO news_mentions VALUES (?, ?, ?, ?, ?)",
         [(r["link"], r["politician_id"], r["outlet"], r["published"], r["title"]) for r in rows],
     )
-    return {"mentions": len(rows)}
+    return {"mentions": len(rows), "executives": len(tracked)}

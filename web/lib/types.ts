@@ -577,7 +577,7 @@ export interface NewsMember {
   name: string;
   party: string | null;
   state: string | null;
-  chamber: "house" | "senate";
+  chamber: "house" | "senate" | "governor" | "president" | "vice_president";
   recent: number; // articles naming them in the latest window
   prior: number; // and in the window before it
   outlets: number;

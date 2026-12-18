@@ -86,7 +86,7 @@ def test_heat_endpoint(tmp_path):
                 PoliticianNode(id=f"pol:{pid}", name=name, bioguide_id=pid, state="NY",
                                chamber=chamber, party="DEM"),
             )
-        assert scan.ingest(db, path) == {"mentions": 4}
+        assert scan.ingest(db, path, tmp_path / "none.csv") == {"mentions": 4, "executives": 0}
     client = TestClient(create_app(db_path))
 
     heat = client.get("/news/heat?days=5").json()
@@ -100,3 +100,24 @@ def test_heat_endpoint(tmp_path):
 
     news = client.get("/politicians/pol:S1/news").json()
     assert news["total"] == 3 and news["articles"][0]["published"] == "2026-12-10"
+
+
+EXECUTIVES = [
+    {"id": "pol:exec:p", "name": "Donald Trump", "first": "Donald", "nickname": "",
+     "last": "Trump", "office": "president", "state": "", "party": "REP"},
+    {"id": "pol:V1", "name": "J.D. Vance", "first": "James David", "nickname": "J.D.",
+     "last": "Vance", "office": "vice_president", "state": "", "party": "REP"},
+    {"id": "pol:os:n", "name": "Gavin Newsom", "first": "Gavin", "nickname": "",
+     "last": "Newsom", "office": "governor", "state": "CA", "party": "DEM"},
+]
+
+
+def test_name_index_executives():
+    index = scan.NameIndex(LEGISLATORS, EXECUTIVES)
+    assert index.find("Gov. Newsom and JD Vance met") == {"pol:os:n", "pol:V1"}
+    assert index.find("Vice President Vance spoke") == {"pol:V1"}
+    assert index.find("California Governor Gavin Newsom") == {"pol:os:n"}
+    # Only the President is matched by surname alone.
+    assert index.find("Trump's tariffs, Newsom's reply, Vance's trip") == {"pol:exec:p"}
+    assert index.find("Donald Trump Jr. and the Trump Organization") == set()
+    assert index.find("Chuck Schumer said") == {"pol:S1"}

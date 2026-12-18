@@ -13,7 +13,7 @@ from pge.graph.db import GraphDB
 def _has_news(db: GraphDB) -> bool:
     return (
         db.conn.execute(
-            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'news_mentions'"
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'news_executives'"
         ).fetchone()
         is not None
     )
@@ -24,8 +24,10 @@ def register(application: FastAPI, get_db: Callable[[], Iterator[GraphDB]]) -> N
 
     @application.get("/news/heat")
     def news_heat(db: db_dep, days: int = Query(14, ge=2, le=90)) -> dict:
-        """Every member of Congress with the number of articles naming them
-        in the latest ``days`` days and in the ``days`` before that."""
+        """Every member of Congress, governor, and the President and Vice
+        President, with the number of articles naming them in the latest
+        ``days`` days and in the ``days`` before that. ``chamber`` is
+        house, senate, governor, president or vice_president."""
         span = (
             db.conn.execute("SELECT MIN(published), MAX(published) FROM news_mentions").fetchone()
             if _has_news(db)
@@ -58,6 +60,9 @@ def register(application: FastAPI, get_db: Callable[[], Iterator[GraphDB]]) -> N
                    json_extract(payload, '$.chamber') AS chamber
             FROM nodes
             WHERE kind = 'Politician' AND json_extract(payload, '$.chamber') IN ('house', 'senate')
+              AND id NOT IN (SELECT politician_id FROM news_executives)
+            UNION ALL
+            SELECT politician_id, name, party, state, office FROM news_executives
             ORDER BY name
             """
         ):

@@ -1,0 +1,55 @@
+id,name,first,nickname,last,office,state,party
+pol:exec:donald-trump,Donald Trump,Donald,,Trump,president,,REP
+pol:V000137,J.D. Vance,James David,J.D.,Vance,vice_president,,REP
+pol:os:80f0f5f8-976d-427b-b980-ce3a23a23e84,Mike Dunleavy,Mike,,Dunleavy,governor,AK,REP
+pol:os:1fcc4f8d-90c5-4e7c-aa4c-3b58a3a87ba5,Kay Ivey,Kay,,Ivey,governor,AL,REP
+pol:os:1c9262ce-53a4-4d0c-ab9e-45edb5377fa0,Sarah Huckabee Sanders,Sarah,,Sanders,governor,AR,REP
+pol:os:6e522a2a-e7b7-4713-a40f-c897e4341a87,Katie Hobbs,Katie,,Hobbs,governor,AZ,DEM
+pol:os:19e0dbe3-0e2d-4dec-b5dd-c34618cdc2c3,Gavin Newsom,Gavin,,Newsom,governor,CA,DEM
+pol:os:be56ceea-ca7e-46b1-acdd-d4266e9d2893,Jared Polis,Jared,,Polis,governor,CO,DEM
+pol:os:4cd3e60f-3830-4121-965f-f29d9b5ec6e7,Ned Lamont,Ned,,Lamont,governor,CT,DEM
+pol:os:dce9c4a8-218a-411d-bb93-09f7e8347d8c,Muriel Bowser,Muriel,,Bowser,governor,DC,DEM
+pol:os:8c05321d-6737-437f-928b-adaf129103f5,Matt Meyer,Matt,,Meyer,governor,DE,DEM
+pol:os:284392c5-5708-4014-9ea1-9552536c5a3e,Ron DeSantis,Ron,,DeSantis,governor,FL,REP
+pol:os:600e5c48-f5c0-4535-a219-60a5fd94c38f,Brian Kemp,Brian,,Kemp,governor,GA,REP
+pol:os:c7e5e0d4-7a5d-42dc-a3cc-d7b54b1dc51b,Josh Green,Josh,,Green,governor,HI,DEM
+pol:os:3895278c-5226-4b70-bce0-d2ac15b3bce1,Kim Reynolds,Kim,,Reynolds,governor,IA,REP
+pol:os:7b647b3d-a3e6-47b3-91b2-a26f0f7f711c,Brad Little,Brad,,Little,governor,ID,REP
+pol:os:db3adc7a-d2f8-4e61-a017-bf5d3804ba33,J. B. Pritzker,J. B.,,Pritzker,governor,IL,DEM
+pol:os:bdc262d7-ce67-4fd1-a96d-f92059ac0dfd,Mike Braun,Mike,,Braun,governor,IN,REP
+pol:os:2654d836-700f-464d-a0dd-81cb0bd77b9e,Laura Kelly,Laura,,Kelly,governor,KS,DEM
+pol:os:c7dbc1b4-67fb-4bb2-b1c5-cc5ef9356a5a,Andy Beshear,Andy,,Beshear,governor,KY,DEM
+pol:os:90d9e851-bec3-4bde-b883-bfa43d63194f,Jeff Landry,Jeff,,Landry,governor,LA,REP
+pol:os:d90a06b9-0edf-4fda-a823-4247987244dc,Maura Healey,Maura,,Healey,governor,MA,DEM
+pol:os:a6a4f3ad-59c0-471c-8fd3-ea06a8e21a87,Wes Moore,Wes,,Moore,governor,MD,DEM
+pol:os:3a068db0-d252-4bf9-929d-feb15cb84087,Janet Mills,Janet,,Mills,governor,ME,DEM
+pol:os:9b425a88-36ae-439c-b2f9-8da167b9ff27,Gretchen Whitmer,Gretchen,,Whitmer,governor,MI,DEM
+pol:os:aba9f63e-b8ee-4515-acac-af7a63a4d1ec,Tim Walz,Tim,,Walz,governor,MN,DEM
+pol:os:b1263b48-7df4-443c-8a71-41abc892bd7e,Mike Kehoe,Mike,,Kehoe,governor,MO,REP
+pol:os:3c19275b-6e87-43fa-83fa-ced52c9119bf,Tate Reeves,Tate,,Reeves,governor,MS,REP
+pol:os:c40b88ef-ba7b-415f-a6d4-581bfecf0ea7,Greg Gianforte,Greg,,Gianforte,governor,MT,REP
+pol:os:0a494878-c7fd-4a6a-8b82-3eb681e3fe6e,Josh Stein,Josh,,Stein,governor,NC,DEM
+pol:os:482e4b71-bc8b-4c9e-80a5-bc2c51e90aa0,Kelly Armstrong,Kelly,,Armstrong,governor,ND,REP
+pol:os:c67c3ac8-3260-44d7-b419-3d8210c4f0bd,Jim Pillen,Jim,,Pillen,governor,NE,REP
+pol:os:3eabef50-7d86-44cf-87db-8c549d2d21bd,Kelly Ayotte,Kelly,,Ayotte,governor,NH,REP
+pol:os:d0bf3dce-c5b7-4f9f-a4e2-9637582299ac,Mikie Sherrill,Mikie,,Sherrill,governor,NJ,DEM
+pol:os:cb607080-ff7b-48c8-acf4-0180e6e2f999,Michelle Lujan Grisham,Michelle,,Lujan Grisham,governor,NM,DEM
+pol:os:d2c166cc-f53f-491d-9c4a-6c3fc68274fe,Joe Lombardo,Joe,,Lombardo,governor,NV,REP
+pol:os:ccdd914d-9853-4fd2-9a80-ce6c962cdd18,Kathy Hochul,Kathy,,Hochul,governor,NY,DEM
+pol:os:37478cd9-ed21-43f7-b2cc-578df43ad32d,Mike DeWine,Mike,,DeWine,governor,OH,REP
+pol:os:b4b14ac3-5ee6-4404-a4fc-ec6ea805ac90,Kevin Stitt,Kevin,,Stitt,governor,OK,REP
+pol:os:c136922d-c34a-4b53-a56b-2201b139d469,Tina Kotek,Tina,,Kotek,governor,OR,DEM
+pol:os:ac7497c7-0a0d-495f-98ce-75dedbfeb0c7,Josh Shapiro,Josh,,Shapiro,governor,PA,DEM
+pol:os:2ec9fa1f-8254-4602-a5cd-14f849c2d5e9,Jenniffer González-Colón,Jenniffer,,González-Colón,governor,PR,Partido Nuevo Progresista
+pol:os:7ca005d1-05b8-4ce2-80b4-04ff7acaa59e,Dan McKee,Dan,,McKee,governor,RI,DEM
+pol:os:333130a9-ecba-4992-b223-d2af0c9f2a06,Henry McMaster,Henry,,McMaster,governor,SC,REP
+pol:os:b41fff76-c4dd-4e5c-b7f5-c6480a6b1710,Larry Rhoden,Larry,,Rhoden,governor,SD,REP
+pol:os:d94cf7a2-1ba6-46f2-bdbf-54ace20b8dfc,Bill Lee,Bill,,Lee,governor,TN,REP
+pol:os:d73f10ee-69f2-4ca8-ac00-405c453a62d7,Greg Abbott,Greg,,Abbott,governor,TX,REP
+pol:os:52dd3ff2-e7a2-458e-b8f1-797fdab69e4a,Spencer Cox,Spencer,,Cox,governor,UT,REP
+pol:os:30e93a95-5457-4263-96f9-2ea38017a253,Abigail Spanberger,Abigail,,Spanberger,governor,VA,DEM
+pol:os:f3e613ff-3cd6-4b2c-b268-f6460d029f05,Phil Scott,Phil,,Scott,governor,VT,REP
+pol:os:117499b6-79e9-4eaf-827d-59c0ed14b7c0,Bob Ferguson,Bob,,Ferguson,governor,WA,DEM
+pol:os:44ad52d1-4ba8-4ca2-b1e1-cda1621a0bc7,Tony Evers,Tony,,Evers,governor,WI,DEM
+pol:os:cf5ab5dc-33c4-4d93-a810-f42cd6f98f5d,Patrick Morrisey,Patrick,,Morrisey,governor,WV,REP
+pol:os:d832b435-0a83-49ba-abd8-6ce265eb52ef,Mark Gordon,Mark,,Gordon,governor,WY,REP

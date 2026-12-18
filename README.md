@@ -48,7 +48,9 @@ uv run pge ingest votes --year 2026
 #      Research Service's summary (no API key; govinfo.gov bulk data)
 uv run pge ingest bills
 
-# 4b3. who the major outlets are writing about. `pge scan news` reads the
+# 4b3. who the major outlets are writing about (Congress, governors, the
+#      President and Vice President; `pge scan executives` refreshes that
+#      list in seeds/news/executives.csv). `pge scan news` reads the
 #      outlets' politics feeds and adds to seeds/news/mentions.csv; a
 #      scheduled GitHub Action (.github/workflows/news.yml) runs it every
 #      six hours and commits the result. `ingest` loads that file.

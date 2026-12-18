@@ -1,5 +1,5 @@
 # Scan the major outlets' politics feeds and record which members of
-# Congress the new articles name (see src/pge/sources/news/scan.py).
+# Congress, governors and the President the new articles name (see src/pge/sources/news/scan.py).
 #
 # Feeds only list each outlet's latest stories, so the scan runs every six
 # hours to avoid missing any. Most runs commit with "[skip ci]" so they do
@@ -38,6 +38,14 @@ jobs:
           ref: main
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen --no-dev
+      # Once a week, refresh who holds the presidency and the governorships.
+      # If the sources cannot be read the existing list is kept.
+      - name: Refresh the list of governors
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] \
+             || { [ "$(date -u +%u)" = "1" ] && [ "$(date -u +%H)" -lt 6 ]; }; then
+            uv run pge scan executives || echo "Could not refresh; keeping the current list."
+          fi
       - run: uv run pge scan news
       - name: Commit new mentions
         env:

@@ -20,7 +20,7 @@ DEFAULT_DB_PATH = Path("data/pge.db")
 
 # Bumped whenever the schema changes; ``init_db`` writes this into ``meta``
 # so we can detect mismatches before they corrupt anything.
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 
 _SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -314,6 +314,15 @@ CREATE TABLE IF NOT EXISTS news_mentions (
 ) WITHOUT ROWID;
 
 CREATE INDEX IF NOT EXISTS idx_news_politician ON news_mentions(politician_id, published);
+
+-- The President, Vice President and governors the news scan also tracks.
+CREATE TABLE IF NOT EXISTS news_executives (
+    politician_id  TEXT PRIMARY KEY,
+    name           TEXT NOT NULL,
+    office         TEXT NOT NULL,          -- president | vice_president | governor
+    state          TEXT,
+    party          TEXT
+) WITHOUT ROWID;
 """
 
 

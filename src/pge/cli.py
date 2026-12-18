@@ -531,6 +531,22 @@ def scan_news_cmd(
     typer.echo(json.dumps(news.scan(current, seed), sort_keys=True))
 
 
+@scan_app.command("executives")
+def scan_executives_cmd(
+    seed: Annotated[
+        Path, typer.Option("--seed", help="The file listing who is tracked besides Congress.")
+    ] = Path("seeds/news/executives.csv"),
+    work_dir: Annotated[
+        Path, typer.Option("--work-dir", help="Where the state data is downloaded.")
+    ] = Path("data/ref"),
+) -> None:
+    """Refresh the list of the President, Vice President and governors that
+    the news scan looks for."""
+    from pge.sources.news import executives
+
+    typer.echo(json.dumps(executives.refresh(work_dir, seed), sort_keys=True))
+
+
 @ingest_app.command("lda")
 def ingest_lda(
     year: Annotated[

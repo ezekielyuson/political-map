@@ -35,26 +35,49 @@ function profile(m: NewsMember): string {
   return `/nodes/${encodeURIComponent(m.id)}`;
 }
 
+// The District of Columbia's mayor sits in the governors' list.
+function role(m: NewsMember): string {
+  if (m.chamber === "president") return "President";
+  if (m.chamber === "vice_president") return "Vice President";
+  if (m.chamber === "governor") return m.state === "DC" ? "Mayor, DC" : `Governor, ${m.state}`;
+  return `${m.chamber === "senate" ? "Senate" : "House"}, ${m.state}`;
+}
+
+function inCongress(m: NewsMember): boolean {
+  return m.chamber === "house" || m.chamber === "senate";
+}
+
 function articles(n: number): string {
   return `${n} ${n === 1 ? "article" : "articles"}`;
 }
 
-function HeatGrid({ title, members }: { title: string; members: NewsMember[] }) {
-  const sorted = [...members].sort(
+function HeatGrid({
+  title,
+  members,
+  note,
+  keepOrder,
+}: {
+  title: string;
+  members: NewsMember[];
+  note?: string;
+  keepOrder?: boolean;
+}) {
+  const sorted = keepOrder ? members : [...members].sort(
     (a, b) => (a.state ?? "").localeCompare(b.state ?? "") || a.name.localeCompare(b.name),
   );
   return (
     <div className="space-y-1.5">
       <h3 className="text-sm font-medium text-ink">
-        {title} <span className="font-normal text-muted">· {members.length} members, by state</span>
+        {title}{" "}
+        <span className="font-normal text-muted">· {note ?? `${members.length} members, by state`}</span>
       </h3>
       <div className="flex flex-wrap gap-[3px]">
         {sorted.map((m) => (
           <Link
             key={m.id}
             href={profile(m)}
-            title={`${m.name} (${m.state}): ${m.recent === 0 ? "not named" : articles(m.recent)}`}
-            aria-label={`${m.name}, ${m.state}: ${articles(m.recent)}`}
+            title={`${m.name} (${role(m)}): ${m.recent === 0 ? "not named" : articles(m.recent)}`}
+            aria-label={`${m.name}, ${role(m)}: ${articles(m.recent)}`}
             className="h-4 w-4 rounded-sm hover:ring-2 hover:ring-ink"
             style={{ backgroundColor: heatColor(m.recent) }}
           />
@@ -83,7 +106,7 @@ function Ranked({
               <Link href={profile(m)}>{m.name}</Link>
               <span className="text-xs text-muted">
                 {" "}
-                · {m.chamber === "senate" ? "Senate" : "House"}, {m.state}
+                · {role(m)}
               </span>
             </span>
             <span className="tabular-nums text-ink">{m.recent}</span>
@@ -154,8 +177,9 @@ export default async function NewsPage({
       <div className="space-y-3">
         <h1 className="text-2xl font-semibold text-ink">In the news</h1>
         <p className="max-w-2xl text-sm text-muted">
-          Which members of Congress the major outlets are writing about, who is getting more
-          attention and who has dropped out of view. Counted from the politics coverage of{" "}
+          Who the major outlets are writing about, among the President, Vice President,
+          governors and members of Congress: who is getting more attention and who has dropped
+          out of view. Counted from the politics coverage of{" "}
           {data.outlets.map((o) => o.outlet).join(", ")}, through {formatDate(data.last_date)}.
         </p>
         <div className="text-sm">
@@ -167,12 +191,12 @@ export default async function NewsPage({
         <Tile
           label="Named at least once"
           value={`${named.length} of ${members.length}`}
-          note={`members of Congress, in ${totalArticles.toLocaleString()} articles`}
+          note={`politicians tracked, in ${totalArticles.toLocaleString()} articles`}
         />
         <Tile
           label="Not named at all"
           value={`${quiet.length}`}
-          note={`${Math.round((quiet.length / Math.max(1, members.length)) * 100)}% of Congress`}
+          note={`${Math.round((quiet.length / Math.max(1, members.length)) * 100)}% of those tracked`}
         />
         <Tile
           label="Most covered"
@@ -185,7 +209,7 @@ export default async function NewsPage({
         <div>
           <h2 className="font-semibold text-ink">Hot and cold</h2>
           <p className="text-xs text-muted">
-            One square per member, coloured by the number of articles naming them. Hover for the
+            One square per person, coloured by the number of articles naming them. Hover for the
             name, or tap to open their profile.
           </p>
         </div>
@@ -196,6 +220,21 @@ export default async function NewsPage({
               {h.label}
             </span>
           ))}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-[auto_1fr]">
+          <HeatGrid
+            title="White House"
+            note="President, Vice President"
+            members={members
+              .filter((m) => m.chamber === "president" || m.chamber === "vice_president")
+              .sort((a, b) => a.chamber.localeCompare(b.chamber))}
+            keepOrder
+          />
+          <HeatGrid
+            title="Governors"
+            note={`${members.filter((m) => m.chamber === "governor").length}, by state`}
+            members={members.filter((m) => m.chamber === "governor")}
+          />
         </div>
         <HeatGrid title="Senate" members={members.filter((m) => m.chamber === "senate")} />
         <HeatGrid title="House" members={members.filter((m) => m.chamber === "house")} />
@@ -267,7 +306,7 @@ export default async function NewsPage({
                 <li key={o.outlet} className="flex justify-between gap-3">
                   <span>{o.outlet}</span>
                   <span className="tabular-nums text-muted">
-                    {articles(o.articles)} naming a member
+                    {articles(o.articles)} naming someone tracked
                   </span>
                 </li>
               ))}
@@ -278,12 +317,12 @@ export default async function NewsPage({
 
       <details className="rounded-lg border border-slate-200 bg-white p-4 text-sm">
         <summary className="cursor-pointer font-medium text-ink">
-          Out of the news: {quiet.length} members not named in the last {days} days
+          Out of the news: {quiet.length} not named in the last {days} days
         </summary>
         <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-muted">
           {quiet.map((m) => (
             <Link key={m.id} href={profile(m)} className="whitespace-nowrap">
-              {m.name} ({m.state})
+              {m.name} ({inCongress(m) ? m.state : role(m)})
             </Link>
           ))}
         </p>
@@ -294,13 +333,16 @@ export default async function NewsPage({
         <ul className="mt-3 list-disc space-y-1.5 pl-5">
           <li>
             Every six hours the site reads each outlet&apos;s politics feed and records which
-            current members of Congress each new article names. The counts here are refreshed
+            current members of Congress, governors, and the President and Vice President each
+            new article names. The counts here are refreshed
             every two days.
           </li>
           <li>
-            A member is matched by full name (&ldquo;Chuck Schumer&rdquo;) or by title and last
-            name (&ldquo;Sen. Schumer&rdquo;) when only one member fits. A last name on its own
-            is never counted, so some mentions are missed.
+            A person is matched by full name (&ldquo;Chuck Schumer&rdquo;) or by title and last
+            name (&ldquo;Sen. Schumer&rdquo;, &ldquo;Gov. Newsom&rdquo;) when only one person
+            fits. A last name on its own is not counted, so some mentions are missed. The one
+            exception is the President, whom headlines name by surname alone; that makes his
+            count far higher than anyone else&apos;s and not comparable with theirs.
           </li>
           <li>
             Feeds differ: some carry the whole article and some only a headline and a sentence,
@@ -312,8 +354,9 @@ export default async function NewsPage({
             reference.
           </li>
           <li>
-            History began on {formatDate(data.first_date)}. The President, governors and others
-            outside Congress are not tracked yet.
+            History began on {formatDate(data.first_date)}. The President, Vice President and
+            governors were added on Dec 18, 2026, so their earlier coverage is undercounted.
+            Mayors, cabinet members and candidates are not tracked.
           </li>
         </ul>
       </details>
