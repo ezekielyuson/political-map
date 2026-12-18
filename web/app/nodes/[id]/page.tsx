@@ -97,11 +97,7 @@ export default async function NodePage({ params }: PageProps) {
       )}
 
       {disclosures && (
-        <DisclosureSection
-          data={disclosures}
-          name={node.name}
-          chamber={typeof node.attrs?.chamber === "string" ? node.attrs.chamber : null}
-        />
+        <DisclosureSection data={disclosures} name={node.name} />
       )}
 
       {news && news.articles.length > 0 && (

@@ -84,4 +84,45 @@ def test_endpoint(tmp_path):
     assert body["holdings_range"] == {"min": 15000003, "max": 75000000, "open_ended": False}
     assert body["trades"][0]["url"] == "https://x/1.pdf"
     assert [f["doc_id"] for f in body["unreadable"]] == ["2"]
-    assert client.get("/politicians/pol:S1/disclosures").json()["coverage"] is False
+    assert client.get("/politicians/pol:S1/disclosures").json()["trades_total"] == 0
+
+
+SENATE_PTR = """<table><thead><tr><th>#</th><th>Transaction Date</th><th>Owner</th><th>Ticker</th>
+<th>Asset Name</th><th>Asset Type</th><th>Type</th><th>Amount</th><th>Comment</th></tr></thead>
+<tr><td>1</td><td>11/30/2026</td><td>Spouse</td><td>--</td>
+<td><strong>AAPL - Apple Inc. - Common Stock</strong></td><td>Stock</td><td>Sale (Partial)</td>
+<td>$50,001 - $100,000</td><td>--</td></tr></table>"""
+SENATE_ANNUAL = """<table><tr><th></th><th>Asset</th><th>Asset Type</th><th>Owner</th><th>Value</th>
+<th>Income Type</th><th>Income</th></tr>
+<tr><td>1</td><td><strong>Family IRA</strong><div class="muted"></div></td>
+<td>Retirement Plans<div class="muted">IRA</div></td><td>Self</td><td>--</td><td></td><td></td></tr>
+<tr><td>1.1</td><td><strong><a href="#">CAT</a> - Caterpillar, Inc.</strong></td>
+<td>Corporate Securities<div class="muted">Stock</div></td><td>Joint</td>
+<td>Over $50,000,000</td><td>Dividends</td><td>$1</td></tr></table>"""
+
+
+def test_senate_pages():
+    from pge.sources.disclosures import senate
+
+    (trade,) = senate.trades(SENATE_PTR)
+    assert (trade["ticker"], trade["asset"]) == ("AAPL", "Apple Inc. - Common Stock")
+    assert (trade["owner"], trade["tx_type"], trade["tx_date"]) == ("spouse", "partial_sale", "2026-11-30")
+    assert (trade["amount_min"], trade["amount_max"]) == (50001, 100000)
+    (held,) = senate.holdings(SENATE_ANNUAL)  # the account row itself is skipped
+    assert (held["asset"], held["ticker"], held["held_in"]) == ("Caterpillar, Inc.", "CAT", "Family IRA")
+    assert (held["asset_type"], held["owner"], held["value_min"], held["value_max"]) == (
+        "Stock", "joint", 50000000, "")
+    senators = senate.senator_index(
+        [{"id": {"bioguide": b}, "name": {"first": f, "last": "Scott"}, "terms": [{"type": "sen"}]}
+         for b, f in (("R", "Rick"), ("T", "Tim"))]
+        + [{"id": {"bioguide": "L"}, "name": {"first": "Ben", "last": "Luján"},
+            "terms": [{"type": "sen"}]}]
+    )
+    assert senate.match(senators, "Tim", "Scott") == "pol:T"
+    assert senate.match(senators, "Ben Ray", "Lujan") == "pol:L"
+    rows = [
+        ["Tim", "Scott", "", '<a href="/search/view/annual/aa-1/">Annual Report for CY 2025</a>', "05/15/2026"],
+        ["Tim", "Scott", "", '<a href="/search/view/annual/bb-2/">Annual Report for CY 2025 (Amendment 1)</a>', "10/06/2026"],
+    ]
+    (kept,) = senate.listed_filings(rows, "annual", senators)
+    assert (kept["doc_id"], kept["year"], kept["filed"]) == ("bb-2", "2025", "2026-10-06")

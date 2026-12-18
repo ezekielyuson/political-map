@@ -6,7 +6,7 @@ and writes three small files under ``seeds/disclosures``: the filings,
 the trades and the latest year-end holdings. The site build only loads
 those files. Needs the ``pdftotext`` program (poppler-utils).
 
-Senate reports are published on a separate site and are not read yet.
+Senators' reports come from the Senate's own site (see ``senate``).
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from pathlib import Path
 import httpx
 import yaml
 
-from pge.sources.disclosures import parse
+from pge.sources.disclosures import parse, senate
 
 BASE = "https://disclosures-clerk.house.gov/public_disc"
 SEEDS = Path("seeds/disclosures")
@@ -136,7 +136,8 @@ def _write(path: Path, fields: list[str], rows: list[dict]) -> None:
 def build(legislators_yaml: Path, years: list[int], cache: Path, seeds: Path = SEEDS) -> dict:
     cache.mkdir(parents=True, exist_ok=True)
     with legislators_yaml.open(encoding="utf-8") as f:
-        members = member_index(yaml.safe_load(f))
+        legislators = yaml.safe_load(f)
+    members = member_index(legislators)
     headers = {"User-Agent": "Mozilla/5.0 (compatible; disclosure-reader)"}
     with httpx.Client(timeout=90, follow_redirects=True, headers=headers) as client:
         filings = [f for y in years for f in filings_for_members(fetch_index(client, y), members)]
@@ -165,6 +166,10 @@ def build(legislators_yaml: Path, years: list[int], cache: Path, seeds: Path = S
             holdings += rows
         filing["readable"] = int(bool(text.strip()))
         filing["items"] = len(rows)
+    upper = senate.collect(legislators, f"01/01/{min(years)}", cache / "senate")
+    wanted += upper["filings"]
+    trades += upper["trades"]
+    holdings += upper["holdings"]
     wanted.sort(key=lambda f: (f["filed"], f["doc_id"]))
     trades.sort(key=lambda r: (r["tx_date"], r["doc_id"], r["asset"]))
     holdings.sort(key=lambda r: (r["politician_id"], r["asset"]))

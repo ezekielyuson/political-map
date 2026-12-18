@@ -1,5 +1,5 @@
 """What members of Congress report owning and trading, from their own
-financial disclosure filings (House Clerk). Amounts are the ranges the
+financial disclosure filings (House Clerk and Senate eFD). Amounts are the ranges the
 law requires, not exact figures."""
 
 from collections.abc import Callable, Iterator
@@ -30,9 +30,9 @@ def register(application: FastAPI, get_db: Callable[[], Iterator[GraphDB]]) -> N
         holdings: int = Query(500, ge=1, le=2000),
     ) -> dict:
         """One member's reported holdings (latest annual report) and trades,
-        newest first. ``coverage`` says whether the member's chamber is
-        loaded at all; ``unreadable`` lists reports filed on paper, which
-        can only be opened as scanned PDFs."""
+        newest first. ``coverage`` is false for anyone outside Congress;
+        ``unreadable`` lists reports filed on paper, which can only be
+        opened as scanned images."""
         empty = {"coverage": False, "annual": None, "holdings": [], "holdings_total": 0,
                  "holdings_range": None, "trades": [], "trades_total": 0, "trade_filings": 0,
                  "unreadable": []}
@@ -49,9 +49,7 @@ def register(application: FastAPI, get_db: Callable[[], Iterator[GraphDB]]) -> N
                 (node_id,),
             )
         ]
-        # Only House reports are loaded so far (a senator who came from the
-        # House still has those).
-        coverage = bool(filings) or (node is not None and node[0] == "house")
+        coverage = bool(filings) or (node is not None and node[0] in ("house", "senate"))
         if not filings:
             return {**empty, "coverage": coverage}
         annual = next((f for f in filings if f["kind"] == "annual"), None)

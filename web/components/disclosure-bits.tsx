@@ -87,7 +87,7 @@ function TradeRow({ t }: { t: DisclosureTrade }) {
   return (
     <tr className="border-t border-slate-200 align-top">
       <td className="whitespace-nowrap py-2 pr-3 tabular-nums">{formatDate(t.tx_date)}</td>
-      <td className="py-2 pr-3">
+      <td className="whitespace-nowrap py-2 pr-3">
         <span className="font-medium text-ink">{TX[t.tx_type]}</span>
       </td>
       <td className="min-w-0 py-2 pr-3">
@@ -141,24 +141,14 @@ const TOP = 12;
 export function DisclosureSection({
   data,
   name,
-  chamber,
 }: {
   data: DisclosuresResponse;
   name: string;
-  chamber?: string | null;
 }) {
-  if (!data.coverage) {
-    if (chamber !== "senate") return null;
-    return (
-      <section>
-        <h2 className="mb-1 text-xl font-semibold text-ink">Portfolio and trades</h2>
-        <p className="text-sm text-muted">
-          Senators file their financial reports with the Senate, on a separate system that is
-          not loaded here yet. Only House members&apos; holdings and trades are shown for now.
-        </p>
-      </section>
-    );
-  }
+  if (!data.coverage) return null;
+  const senate = [data.annual, ...data.trades, ...data.unreadable].some((f) =>
+    f?.url.includes("senate.gov"),
+  );
   const total = data.holdings_range;
   const top = data.holdings.slice(0, TOP);
   const rest = data.holdings.slice(TOP);
@@ -168,16 +158,20 @@ export function DisclosureSection({
       <div>
         <h2 className="mb-1 text-xl font-semibold text-ink">Portfolio and trades</h2>
         <p className="max-w-3xl text-sm text-muted">
-          What {name} reported owning and trading, taken from the member&apos;s own filings with
-          the Clerk of the House. The law asks for value ranges, not exact amounts, and covers a
+          What {name} reported owning and trading, taken from the member&apos;s own filings with{" "}
+          {senate ? "the Secretary of the Senate" : "the Clerk of the House"}. The law asks for value ranges, not exact amounts, and covers a
           spouse&apos;s and dependent children&apos;s assets too. A trade listed here is a
           disclosure, not evidence of wrongdoing.
+          {senate &&
+            " Links open the Senate\u2019s site, which first asks you to accept its terms of use."}
         </p>
       </div>
 
       {nothing ? (
         <p className="rounded-lg border border-slate-200 bg-white p-4 text-sm text-muted">
-          No holdings or trades could be read from this member&apos;s reports.
+          {data.unreadable.length > 0
+            ? "No holdings or trades could be read from this member\u2019s reports."
+            : "No trade or annual reports from this member were found since January 2025."}
         </p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-3">
