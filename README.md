@@ -64,6 +64,8 @@ uv run pge ingest news
 #      Senate site requires acknowledging its use terms (no commercial
 #      use, credit rating or solicitation); the command submits that.
 uv run pge ingest disclosures
+#      Shown on member profiles, beside their votes (trades within 14
+#      days of a vote), on each vote page, and at /trades.
 
 # 4c. governors, state legislators and mayors (no API key; Open States, CC0)
 uv run pge ingest officials

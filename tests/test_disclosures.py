@@ -85,6 +85,18 @@ def test_endpoint(tmp_path):
     assert body["trades"][0]["url"] == "https://x/1.pdf"
     assert [f["doc_id"] for f in body["unreadable"]] == ["2"]
     assert client.get("/politicians/pol:S1/disclosures").json()["trades_total"] == 0
+    # Trades beside votes: the fixture trade is dated 2026-11-10.
+    with GraphDB.open(db_path) as db:
+        from pge.api.disclosures import near_votes
+
+        votes = near_votes(db, "pol:P1", [{"voted_at": "2026-11-17"}, {"voted_at": "2026-06-01"}])
+    assert votes[0]["nearby_trades"]["total"] == 1
+    assert votes[0]["nearby_trades"]["trades"][0]["days_from_vote"] == -7
+    assert votes[1]["nearby_trades"]["total"] == 0
+    overview = client.get("/trades").json()
+    assert overview["totals"]["trades"] == 1 and overview["most_active"][0]["id"] == "pol:P1"
+    assert overview["largest"][0]["holdings"] == 3
+    assert client.get("/votes/none/trades").json()["total"] == 0
 
 
 SENATE_PTR = """<table><thead><tr><th>#</th><th>Transaction Date</th><th>Owner</th><th>Ticker</th>

@@ -272,7 +272,7 @@ export interface BillsResponse {
 }
 
 export interface PoliticianVotesResponse {
-  votes: (RollCall & { position: VotePosition })[];
+  votes: (RollCall & { position: VotePosition; nearby_trades?: NearbyTrades })[];
   positions: Partial<PositionCounts>;
   limit: number;
   offset: number;
@@ -646,4 +646,71 @@ export interface DisclosuresResponse {
   trades_total: number;
   trade_filings: number;
   unreadable: DisclosureFiling[];
+}
+
+export interface NearbyTrade {
+  asset: string;
+  ticker: string | null;
+  asset_type: string | null;
+  owner: DisclosureOwner;
+  tx_type: DisclosureTrade["tx_type"];
+  tx_date: string;
+  amount_min: number;
+  amount_max: number | null;
+  filed: string;
+  url: string;
+  days_from_vote: number; // negative = before the vote
+}
+
+export interface NearbyTrades {
+  total: number;
+  days: number;
+  trades: NearbyTrade[];
+}
+
+export interface VoteTradesResponse {
+  days: number;
+  members: number;
+  total: number;
+  trades: (NearbyTrade & {
+    id: string;
+    name: string;
+    position: string;
+    party: string | null;
+    state: string | null;
+  })[];
+}
+
+interface TradePerson {
+  id: string;
+  name: string;
+  party: string | null;
+  state: string | null;
+  chamber: string | null;
+}
+
+export interface TradesOverview {
+  recent: (TradePerson & Omit<NearbyTrade, "days_from_vote">)[];
+  most_active: (TradePerson & {
+    trades: number;
+    bought: number;
+    sold: number;
+    volume_min: number;
+    volume_max: number;
+    latest: string;
+  })[];
+  largest: (TradePerson & {
+    holdings: number;
+    year: number;
+    value_min: number;
+    value_max: number;
+    open_ended: number;
+  })[];
+  totals: {
+    trades: number;
+    traders: number;
+    members: number;
+    first_date: string | null;
+    last_filed: string | null;
+  } | null;
 }

@@ -9,7 +9,8 @@ import {
   sponsorLabel,
 } from "@/components/vote-bits";
 import { VoteMap } from "@/components/vote-map";
-import { getVote } from "@/lib/api";
+import { OWNER, TX, Ticker, range, whenFromVote } from "@/components/disclosure-bits";
+import { getVote, getVoteTrades } from "@/lib/api";
 import { STATE_NAME } from "@/lib/states";
 import type { VoteMember, VotePosition } from "@/lib/types";
 
@@ -31,6 +32,7 @@ export default async function VotePage({ params }: PageProps) {
   const { id } = await params;
   const data = await getVote(decodeURIComponent(id));
   if (!data) notFound();
+  const near = await getVoteTrades(decodeURIComponent(id)).catch(() => null);
   const { vote, bill, members, by_party, by_state } = data;
   const meaning = explainQuestion(vote.question);
   const sponsor = bill ? sponsorLabel(bill) : null;
@@ -157,6 +159,64 @@ export default async function VotePage({ params }: PageProps) {
           <VoteMap byState={by_state} />
         </div>
       </section>
+
+      {near && near.total > 0 && (
+        <section>
+          <h2 className="mb-1 text-xl font-semibold text-ink">Trades around this vote</h2>
+          <p className="mb-3 max-w-3xl text-sm text-muted">
+            {near.members} {near.members === 1 ? "member" : "members"} who took part reported{" "}
+            {near.total} {near.total === 1 ? "trade" : "trades"} dated within {near.days} days of
+            it, closest first. This shows timing only: most trades have nothing to do with any
+            one vote, and many are made by advisers or a spouse.
+          </p>
+          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-left text-xs text-muted">
+                  <th className="px-3 py-2 font-normal">Member</th>
+                  <th className="px-3 py-2 font-normal">Voted</th>
+                  <th className="px-3 py-2 font-normal">Trade</th>
+                  <th className="px-3 py-2 font-normal">Owner</th>
+                  <th className="px-3 py-2 text-right font-normal">Amount</th>
+                  <th className="px-3 py-2 text-right font-normal">When</th>
+                </tr>
+              </thead>
+              <tbody>
+                {near.trades.slice(0, 40).map((t, i) => (
+                  <tr key={i} className="border-b border-slate-100 align-top last:border-0">
+                    <td className="whitespace-nowrap px-3 py-2">
+                      <Link href={`/nodes/${encodeURIComponent(t.id)}`}>{t.name}</Link>
+                      <span className="text-xs text-muted">
+                        {" "}
+                        {PARTY_LETTER[t.party ?? ""] ?? ""}-{t.state}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2">
+                      <PositionBadge position={t.position as VotePosition} />
+                    </td>
+                    <td className="min-w-0 px-3 py-2">
+                      <span className="font-medium text-ink">{TX[t.tx_type]}</span> {t.asset}
+                      <Ticker symbol={t.ticker} />
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2">{OWNER[t.owner]}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+                      {range(t.amount_min, t.amount_max)}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2 text-right text-xs">
+                      <a href={t.url} target="_blank" rel="noreferrer">
+                        {whenFromVote(t.days_from_vote)} ↗
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {near.total > 40 && (
+            <p className="mt-2 text-xs text-muted">Showing the 40 closest of {near.total}.</p>
+          )}
+        </section>
+      )}
 
       <section>
         <h2 className="mb-3 text-xl font-semibold text-ink">How each member voted</h2>

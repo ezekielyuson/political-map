@@ -12,6 +12,8 @@ import type {
   CampaignOverviewResponse,
   NewsHeatResponse,
   DisclosuresResponse,
+  TradesOverview,
+  VoteTradesResponse,
   PoliticianNewsResponse,
   CompanyDetailResponse,
   CompanyListResponse,
@@ -339,6 +341,14 @@ export async function getPoliticianDisclosures(id: string): Promise<DisclosuresR
   return jsonFetch<DisclosuresResponse>(
     `/politicians/${encodeURIComponent(id)}/disclosures?trades=40`,
   );
+}
+
+export async function getVoteTrades(id: string): Promise<VoteTradesResponse> {
+  return jsonFetch<VoteTradesResponse>(`/votes/${encodeURIComponent(id)}/trades`);
+}
+
+export async function getTradesOverview(): Promise<TradesOverview> {
+  return jsonFetch<TradesOverview>("/trades?limit=60");
 }
 
 export async function getPoliticianNews(id: string): Promise<PoliticianNewsResponse> {

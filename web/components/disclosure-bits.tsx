@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Tile } from "@/components/campaign-bits";
 import { formatDate } from "@/components/vote-bits";
 import type {
@@ -5,6 +6,7 @@ import type {
   DisclosureOwner,
   DisclosureTrade,
   DisclosuresResponse,
+  NearbyTrades,
 } from "@/lib/types";
 
 // The House's asset type codes, in plain words.
@@ -38,27 +40,28 @@ const ASSET_TYPES: Record<string, string> = {
   OT: "Other",
 };
 
-const OWNER: Record<DisclosureOwner, string> = {
+export const OWNER: Record<DisclosureOwner, string> = {
   self: "Member",
   spouse: "Spouse",
   joint: "Joint",
   dependent: "Dependent child",
 };
 
-const TX: Record<DisclosureTrade["tx_type"], string> = {
+export const TX: Record<DisclosureTrade["tx_type"], string> = {
   purchase: "Bought",
   sale: "Sold",
   partial_sale: "Sold part",
   exchange: "Exchanged",
 };
 
-function money(n: number): string {
+export function money(n: number): string {
+  if (n >= 1_000_000_000) return `$${+(n / 1_000_000_000).toFixed(2)}B`;
   if (n >= 1_000_000) return `$${+(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `$${Math.round(n / 1_000)}K`;
   return `$${n}`;
 }
 
-function range(min: number | null, max: number | null, note?: string | null): string {
+export function range(min: number | null, max: number | null, note?: string | null): string {
   if (min === null) return note || "Not stated";
   if (max === null) return `Over ${money(min)}`;
   if (max === min) return money(min);
@@ -73,7 +76,7 @@ function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 }
 
-function Ticker({ symbol }: { symbol: string | null }) {
+export function Ticker({ symbol }: { symbol: string | null }) {
   if (!symbol) return null;
   return (
     <span className="ml-1.5 rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px] text-ink">
@@ -136,16 +139,62 @@ function HoldingRows({ rows }: { rows: DisclosureHolding[] }) {
   );
 }
 
+export function whenFromVote(days: number): string {
+  if (days === 0) return "the same day";
+  const n = Math.abs(days);
+  return `${n} ${n === 1 ? "day" : "days"} ${days < 0 ? "before" : "after"}`;
+}
+
+// Trades a member reported close in time to one vote. Timing only.
+export function NearbyTradesNote({ near }: { near?: NearbyTrades }) {
+  if (!near || near.total === 0) return null;
+  return (
+    <div className="mt-1.5 rounded border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs text-slate-700">
+      <span className="font-medium text-ink">
+        {near.total} {near.total === 1 ? "trade" : "trades"} reported within {near.days} days of
+        this vote:
+      </span>{" "}
+      {near.trades.map((t, i) => (
+        <span key={i}>
+          {i > 0 && "; "}
+          <a href={t.url} target="_blank" rel="noreferrer">
+            {TX[t.tx_type].toLowerCase()} {t.ticker ?? t.asset}
+          </a>{" "}
+          ({range(t.amount_min, t.amount_max)}, {whenFromVote(t.days_from_vote)}
+          {t.owner !== "self" ? `, ${OWNER[t.owner].toLowerCase()}` : ""})
+        </span>
+      ))}
+      {near.total > near.trades.length && `; and ${near.total - near.trades.length} more`}.
+    </div>
+  );
+}
+
 const TOP = 12;
 
 export function DisclosureSection({
   data,
   name,
+  local,
 }: {
   data: DisclosuresResponse;
   name: string;
+  local?: boolean;
 }) {
-  if (!data.coverage) return null;
+  if (!data.coverage) {
+    // Governors, state legislators, mayors and other state or local officials.
+    if (!local) return null;
+    return (
+      <section>
+        <h2 className="mb-1 text-xl font-semibold text-ink">Portfolio and trades</h2>
+        <p className="max-w-3xl text-sm text-muted">
+          Not available for {name}. Holdings and trades are loaded for members of Congress, who
+          file with the House or Senate. State and local officials file with their own
+          state&apos;s ethics office, each in a different format, and those are not loaded.{" "}
+          <Link href="/trades">See the portfolios that are →</Link>
+        </p>
+      </section>
+    );
+  }
   const senate = [data.annual, ...data.trades, ...data.unreadable].some((f) =>
     f?.url.includes("senate.gov"),
   );
@@ -205,7 +254,7 @@ export function DisclosureSection({
               ? `The latest ${data.trades.length} of ${data.trades_total}. `
               : ""}
             Members must report a trade within 45 days; the last column shows when each was
-            filed.
+            filed. Trades close to a vote are flagged in the voting record below.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">

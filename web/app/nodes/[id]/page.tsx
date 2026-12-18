@@ -5,7 +5,7 @@ import {
   seatLabel,
 } from "@/components/campaign-bits";
 import { notFound } from "next/navigation";
-import { DisclosureSection } from "@/components/disclosure-bits";
+import { DisclosureSection, NearbyTradesNote } from "@/components/disclosure-bits";
 import { NodeCard } from "@/components/node-card";
 import { EdgeList } from "@/components/edge-list";
 import Link from "next/link";
@@ -97,7 +97,11 @@ export default async function NodePage({ params }: PageProps) {
       )}
 
       {disclosures && (
-        <DisclosureSection data={disclosures} name={node.name} />
+        <DisclosureSection
+          data={disclosures}
+          name={node.name}
+          local={node.attrs?.level === "state" || node.attrs?.level === "local"}
+        />
       )}
 
       {news && news.articles.length > 0 && (
@@ -134,6 +138,8 @@ export default async function NodePage({ params }: PageProps) {
               </>
             )}
             . Showing the latest {record.votes.length}.
+            {record.votes.some((v) => v.nearby_trades?.total) &&
+              " Trades this member reported within 14 days of a vote are noted beneath it; closeness in time does not show the two are connected."}
           </p>
           <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
             {record.votes.map((v) => (
@@ -153,6 +159,7 @@ export default async function NodePage({ params }: PageProps) {
                   {v.description && (
                     <p className="mt-0.5 text-xs leading-snug text-slate-700">{v.description}</p>
                   )}
+                  <NearbyTradesNote near={v.nearby_trades} />
                 </div>
               </li>
             ))}

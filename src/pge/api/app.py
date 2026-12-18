@@ -121,6 +121,8 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                 "company": "/companies/{slug}",
                 "news_heat": "/news/heat?days=",
                 "politician_disclosures": "/politicians/{id}/disclosures",
+                "trades": "/trades",
+                "vote_trades": "/votes/{id}/trades?days=",
                 "politician_news": "/politicians/{id}/news",
             },
         }
@@ -731,7 +733,9 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             (canonical.id, *params, limit, offset),
         ).fetchall()
         return {
-            "votes": bills.describe(db, [dict(r) for r in rows]),
+            "votes": disclosures.near_votes(
+                db, canonical.id, bills.describe(db, [dict(r) for r in rows])
+            ),
             "positions": positions,
             "limit": limit,
             "offset": offset,
