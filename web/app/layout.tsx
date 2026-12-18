@@ -35,6 +35,9 @@ export default function RootLayout({
               <Link href="/bills" className="hover:text-ink no-underline">
                 Bills
               </Link>
+              <Link href="/news" className="hover:text-ink no-underline">
+                News
+              </Link>
               <Link href="/campaigns" className="hover:text-ink no-underline">
                 Money
               </Link>

@@ -10,6 +10,8 @@ import type {
   CampaignDetailResponse,
   CampaignListResponse,
   CampaignOverviewResponse,
+  NewsHeatResponse,
+  PoliticianNewsResponse,
   CompanyDetailResponse,
   CompanyListResponse,
   DonorDetailResponse,
@@ -326,4 +328,12 @@ export async function getCompanies(
 
 export async function getCompany(slug: string): Promise<CompanyDetailResponse | null> {
   return orNull<CompanyDetailResponse>(`/companies/${encodeURIComponent(slug)}`);
+}
+
+export async function getNewsHeat(days?: number): Promise<NewsHeatResponse> {
+  return jsonFetch<NewsHeatResponse>(`/news/heat${days ? `?days=${days}` : ""}`);
+}
+
+export async function getPoliticianNews(id: string): Promise<PoliticianNewsResponse> {
+  return jsonFetch<PoliticianNewsResponse>(`/politicians/${encodeURIComponent(id)}/news`);
 }

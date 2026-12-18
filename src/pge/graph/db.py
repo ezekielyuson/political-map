@@ -20,7 +20,7 @@ DEFAULT_DB_PATH = Path("data/pge.db")
 
 # Bumped whenever the schema changes; ``init_db`` writes this into ``meta``
 # so we can detect mismatches before they corrupt anything.
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 
 _SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -301,6 +301,19 @@ CREATE TABLE IF NOT EXISTS bills (
     source_url          TEXT NOT NULL,
     PRIMARY KEY (congress, measure)
 ) WITHOUT ROWID;
+
+-- Articles from major outlets that name a member of Congress (see
+-- pge.sources.news). One row per article and member.
+CREATE TABLE IF NOT EXISTS news_mentions (
+    link           TEXT NOT NULL,
+    politician_id  TEXT NOT NULL,
+    outlet         TEXT NOT NULL,
+    published      TEXT NOT NULL,          -- ISO date
+    title          TEXT NOT NULL,
+    PRIMARY KEY (link, politician_id)
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS idx_news_politician ON news_mentions(politician_id, published);
 """
 
 

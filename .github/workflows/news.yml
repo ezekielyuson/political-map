@@ -1,0 +1,61 @@
+# Scan the major outlets' politics feeds and record which members of
+# Congress the new articles name (see src/pge/sources/news/scan.py).
+#
+# Feeds only list each outlet's latest stories, so the scan runs every six
+# hours to avoid missing any. Most runs commit with "[skip ci]" so they do
+# not redeploy the site; one run every second day commits without it, and
+# that refreshes the site with the new counts.
+#
+# One-time setup: Settings -> Actions -> General -> Workflow permissions
+# must allow "Read and write" for the commit step to push.
+
+name: News scan
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Redeploy the site with the new counts"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --no-dev
+      - run: uv run pge scan news
+      - name: Commit new mentions
+        env:
+          DEPLOY_INPUT: ${{ inputs.deploy }}
+        run: |
+          if git diff --quiet -- seeds/news; then
+            echo "Nothing new."
+            exit 0
+          fi
+          # Redeploy on request, or on the first run of every second day.
+          tag=" [skip ci]"
+          if [ "$DEPLOY_INPUT" = "true" ]; then tag=""; fi
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] \
+             && [ $(( 10#$(date -u +%j) % 2 )) -eq 0 ] && [ "$(date -u +%H)" -lt 6 ]; then
+            tag=""
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add seeds/news
+          git commit -m "News scan: $(date -u +%Y-%m-%d)${tag}"
+          git push

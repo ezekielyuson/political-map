@@ -35,6 +35,8 @@ extract_app = typer.Typer(
     no_args_is_help=True, help="Rebuild the committed extracts under seeds/ (slow, run by hand)."
 )
 app.add_typer(extract_app, name="extract")
+scan_app = typer.Typer(no_args_is_help=True, help="Recurring scans that add to files under seeds/.")
+app.add_typer(scan_app, name="scan")
 
 PathOpt = Annotated[
     Path,
@@ -493,6 +495,40 @@ def ingest_bills_cmd(
     with GraphDB.open(path) as db:
         result = bills_ingest.ingest(db, cache_dir)
     typer.echo(json.dumps(result, sort_keys=True))
+
+
+@ingest_app.command("news")
+def ingest_news_cmd(
+    seed: Annotated[
+        Path, typer.Option("--seed", help="The mentions file kept by `pge scan news`.")
+    ] = Path("seeds/news/mentions.csv"),
+    path: PathOpt = DEFAULT_DB_PATH,
+) -> None:
+    """Load the record of which members the major outlets have named."""
+    from pge.sources.news import scan as news
+
+    init_db(path)
+    with GraphDB.open(path) as db:
+        result = news.ingest(db, seed)
+    typer.echo(json.dumps(result, sort_keys=True))
+
+
+@scan_app.command("news")
+def scan_news_cmd(
+    seed: Annotated[
+        Path, typer.Option("--seed", help="The mentions file to add to.")
+    ] = Path("seeds/news/mentions.csv"),
+    legislators_cache_dir: Annotated[
+        Path, typer.Option("--legislators-cache", help="Where the legislators YAML is kept.")
+    ] = Path("data/ref"),
+) -> None:
+    """Read the major outlets' politics feeds and record which members of
+    Congress the new articles name. Meant to run on a schedule."""
+    from pge.sources.congress.resolve import ensure_legislators_yaml
+    from pge.sources.news import scan as news
+
+    (current,) = ensure_legislators_yaml(legislators_cache_dir)
+    typer.echo(json.dumps(news.scan(current, seed), sort_keys=True))
 
 
 @ingest_app.command("lda")

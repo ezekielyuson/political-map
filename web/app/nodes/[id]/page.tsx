@@ -13,6 +13,7 @@ import {
   getNeighbors,
   getNode,
   getPoliticianCampaigns,
+  getPoliticianNews,
   getPoliticianVotes,
   indexSubgraph,
 } from "@/lib/api";
@@ -49,6 +50,8 @@ export default async function NodePage({ params }: PageProps) {
           .then((res) => res.campaigns)
           .catch(() => [])
       : [];
+  const news =
+    node.kind === "Politician" ? await getPoliticianNews(node.id).catch(() => null) : null;
   const cast = (record?.positions.yea ?? 0) + (record?.positions.nay ?? 0);
   const missed = record?.positions.not_voting ?? 0;
 
@@ -86,6 +89,28 @@ export default async function NodePage({ params }: PageProps) {
               )}
             </div>
           ))}
+        </section>
+      )}
+
+      {news && news.articles.length > 0 && (
+        <section>
+          <h2 className="text-xl font-semibold text-ink mb-1">In the news</h2>
+          <p className="mb-3 text-sm text-muted">
+            Named in {news.total} {news.total === 1 ? "article" : "articles"} from major outlets
+            since tracking began. <Link href="/news">Who else is in the news →</Link>
+          </p>
+          <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+            {news.articles.map((a) => (
+              <li key={a.link} className="px-4 py-2.5 text-sm">
+                <a href={a.link} target="_blank" rel="noreferrer" className="leading-snug">
+                  {a.title} ↗
+                </a>
+                <div className="text-xs text-muted">
+                  {a.outlet} · {formatDate(a.published)}
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

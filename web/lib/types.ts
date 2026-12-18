@@ -569,3 +569,30 @@ export interface CompanyDetailResponse {
   sector: string;
   cycles: CompanyCycle[];
 }
+
+// --- news -------------------------------------------------------------------
+
+export interface NewsMember {
+  id: string;
+  name: string;
+  party: string | null;
+  state: string | null;
+  chamber: "house" | "senate";
+  recent: number; // articles naming them in the latest window
+  prior: number; // and in the window before it
+  outlets: number;
+}
+
+export interface NewsHeatResponse {
+  first_date: string | null;
+  last_date: string | null;
+  days: number;
+  has_prior: boolean;
+  outlets: { outlet: string; articles: number; mentions: number }[];
+  members: NewsMember[];
+}
+
+export interface PoliticianNewsResponse {
+  total: number;
+  articles: { link: string; outlet: string; published: string; title: string }[];
+}

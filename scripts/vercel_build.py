@@ -72,6 +72,8 @@ def main() -> int:
         ),
         # What each voted-on bill does; needs the votes above.
         "bills": lambda: pge("ingest", "bills", "--cache", str(DATA / "bills")),
+        # Which members the major outlets have named (file kept by the news scan).
+        "news": lambda: pge("ingest", "news"),
         "officials": lambda: pge("ingest", "officials", "--cache", str(DATA / "openstates")),
         "elections": lambda: pge("ingest", "elections", "--cache", str(DATA / "elections")),
     }
