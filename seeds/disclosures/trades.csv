@@ -12776,6 +12776,8 @@ a89c0c6b-4c12-4955-98f9-3a54ca52d8a3,pol:C001047,spouse,Zoetis Inc. Class A Comm
 20035831,pol:T000490,self,Visa Inc. (V),V,ST,sale,2026-11-03,2026-11-12,1001,15000,David Taylor Trust > Sardinia Ready Mix 401(k) - Dave,
 20035831,pol:T000490,self,Visa Inc. (V),V,ST,sale,2026-11-03,2026-11-12,1001,15000,David Taylor Trust > Schwab Joint Brokerage #1 (Home Grown),
 20037978,pol:G000583,joint,"CBIZ, Inc. Common Stock (CBZ)",CBZ,ST,sale,2026-11-03,2026-12-04,1001,15000,Morgan Stanley - Select UMA Account # 1,
+20038047,pol:K000398,self,"MasTec, Inc. Common Stock (MTZ)",MTZ,ST,purchase,2026-11-03,2026-12-02,1001,15000,Kean Family Partnership,
+20038047,pol:K000398,self,nVent Electric plc Ordinary Shares (NVT),NVT,ST,partial_sale,2026-11-03,2026-12-02,1001,15000,Kean Family Partnership,
 1d75cb4e-2c07-44bc-b985-ef13e1142388,pol:H000273,spouse,SiriusXM Holdings Inc. - Common Stock,SIRI,Stock,partial_sale,2026-11-04,2026-11-29,50001,100000,,Underlying asset of Fidelity Brokerage Account
 20035788,pol:C001123,self,San Ramon Valley CA Fire Protection District Cert of Participation,,GS,purchase,2026-11-04,2026-11-09,250001,500000,150 Main Street Trust > Bank of America - municipal securities,
 20036855,pol:R000619,self,Alphabet Inc. - Class A Common Stock (GOOGL),GOOGL,ST,partial_sale,2026-11-04,2026-11-04,1001,15000,Merrill Lynch SIMPLE Managed Account,
@@ -12897,6 +12899,8 @@ a89c0c6b-4c12-4955-98f9-3a54ca52d8a3,pol:C001047,spouse,Zoetis Inc. Class A Comm
 20036875,pol:H001082,self,Seagate Technology Holdings PLC - Ordinary Shares (STX),STX,ST,partial_sale,2026-11-10,2026-11-19,15001,50000,Kevin Hern Traditional IRA,
 20037940,pol:S000168,self,NVIDIA Corporation - Common Stock (NVDA),NVDA,ST,purchase,2026-11-10,2026-12-01,1001,15000,UBS Brokerage Account,
 20037940,pol:S000168,self,NVIDIA Corporation - Common Stock (NVDA),NVDA,ST,purchase,2026-11-10,2026-12-01,1001,15000,UBS IRA Account,
+20038047,pol:K000398,self,"Fidelity National Information Services, Inc. Common Stock (FIS)",FIS,ST,sale,2026-11-10,2026-12-02,1001,15000,Kean Family Partnership,
+20038047,pol:K000398,self,Talen Energy Corporation (TLN),TLN,ST,purchase,2026-11-10,2026-12-02,1001,15000,Kean Family Partnership,
 2c6aa6e3-1d8d-4ac5-a68a-f9b181eec9f1,pol:M001243,spouse,GS Managed Structured Note Strategy S&P 500 Linked Note,,Stock,purchase,2026-11-10,2026-12-02,250001,500000,,
 5bd12135-e879-4644-b658-8b2732c1ea80,pol:S001217,self,Charleston SC Waterworks & Sewer Revenue Bond Rate/Coupon: 5.0% Matures: 2049-01-01,,Municipal Security,purchase,2026-11-10,2026-12-09,100001,250000,,
 5bd12135-e879-4644-b658-8b2732c1ea80,pol:S001217,self,Texas Water Dev Brd Revenue Bond Rate/Coupon: 5.0% Matures: 2031-10-15,,Municipal Security,sale,2026-11-10,2026-12-09,100001,250000,,
@@ -12926,6 +12930,7 @@ f0f7eba0-ca09-4b80-a97b-64b6dafb835e,pol:C001098,spouse,"Goldman Sachs Group, In
 20038026,pol:C001123,self,"NeoGenomics, Inc. - Common Stock (NEO)",NEO,ST,purchase,2026-11-12,2026-12-11,1001,15000,150 Main Street Trust > Bank of America,
 20038026,pol:C001123,self,The Descartes Systems Group Inc. - Common Stock (DSGX),DSGX,ST,purchase,2026-11-12,2026-12-11,1001,15000,150 Main Street Trust > Bank of America,
 20038026,pol:C001123,self,"YETI Holdings, Inc. Common Stock (YETI)",YETI,ST,purchase,2026-11-12,2026-12-11,1001,15000,150 Main Street Trust > Bank of America,
+20038047,pol:K000398,self,ESAB Corporation Common Stock (ESAB),ESAB,ST,partial_sale,2026-11-12,2026-12-02,1001,15000,Kean Family Partnership,
 5bd12135-e879-4644-b658-8b2732c1ea80,pol:S001217,self,Metropolitan Atlanta Rapid Transit Auth Revenue Bond Rate/Coupon: 5.25% Matures: 2051-07-01,,Municipal Security,purchase,2026-11-12,2026-12-09,100001,250000,,
 5bd12135-e879-4644-b658-8b2732c1ea80,pol:S001217,spouse,Metropolitan Atlanta Rapid Transit Auth Revenue Bond Rate/Coupon: 5.25% Matures: 2051-07-01,,Municipal Security,purchase,2026-11-12,2026-12-09,100001,250000,,
 5bd12135-e879-4644-b658-8b2732c1ea80,pol:S001217,self,Metropolitan Atlanta Rapid Transit Auth Revenue Bond Rate/Coupon: 5.25% Matures: 2051-07-01,,Municipal Security,purchase,2026-11-12,2026-12-09,500001,1000000,,
@@ -13027,6 +13032,8 @@ f0f7eba0-ca09-4b80-a97b-64b6dafb835e,pol:C001098,spouse,"Goldman Sachs Group, In
 20037952,pol:H001096,spouse,Target Corporation Common Stock (TGT),TGT,ST,partial_sale,2026-11-24,2026-11-24,1001,15000,RBC Wealth Management > IRA,Independent professionally managed account.
 20037952,pol:H001096,spouse,Union Pacific Corporation Common Stock (UNP),UNP,ST,partial_sale,2026-11-24,2026-11-24,1001,15000,RBC Wealth Management > IRA,Independent professionally managed account.
 20037975,pol:C001068,self,US Treas Bills Int 0.000% Mat 2/25/2027 dtd 8/27/2026,,GS,purchase,2026-11-25,2026-12-03,250001,500000,Stephens Advantage Account,
+20038047,pol:K000398,self,"Akamai Technologies, Inc. - Common Stock (AKAM)",AKAM,ST,purchase,2026-11-25,2026-12-02,1001,15000,Kean Family Partnership,
+20038013,pol:C001068,self,US Tres Bill Int 0.000% mat 11/26/2027 dtd 11/27/2026,,GS,purchase,2026-11-27,2026-12-08,250001,500000,Stephens Advantage Account,
 20038026,pol:C001123,self,LEONARDO SPA ORD (FINMF),FINMF,ST,sale,2026-11-27,2026-12-11,1001,15000,150 Main Street Trust > Bank of America,Ticker FNC IM
 20037936,pol:J000309,spouse,"Citigroup, Inc. Common Stock (C)",C,ST,sale,2026-11-30,2026-12-02,1001,15000,Morgan Stanley - Rollover IRA,
 20037936,pol:J000309,spouse,"Williams Companies, Inc. (WMB)",WMB,ST,sale,2026-11-30,2026-12-02,1001,15000,Morgan Stanley - Rollover IRA,
@@ -13036,6 +13043,7 @@ f0f7eba0-ca09-4b80-a97b-64b6dafb835e,pol:C001098,spouse,"Goldman Sachs Group, In
 20037940,pol:S000168,self,"Meta Platforms, Inc. - Class A Common Stock (META)",META,ST,purchase,2026-11-30,2026-12-01,1001,15000,UBS Brokerage Account,
 20037940,pol:S000168,self,NVIDIA Corporation - Common Stock (NVDA),NVDA,ST,purchase,2026-11-30,2026-12-01,1001,15000,UBS Brokerage Account,
 20037958,pol:L000607,self,Federal Home Loan Bank bonds,,GS,purchase,2026-11-30,2026-11-30,15001,50000,Schwab > Schwab IRA -- Sam Liccardo,Maturity Date: 12/03/46
+20038047,pol:K000398,self,Stryker Corporation Common Stock (SYK),SYK,ST,partial_sale,2026-11-30,2026-12-15,1001,15000,State Street Bank & Trust Co.,
 66d86a8b-53af-49e8-b99d-95da7b3bdbe6,pol:T000278,self,Alphabet Inc. - Class A Common Stock,GOOGL,Stock,partial_sale,2026-11-30,2026-12-07,15001,50000,,
 66d86a8b-53af-49e8-b99d-95da7b3bdbe6,pol:T000278,self,Apple Inc. - Common Stock,AAPL,Stock,partial_sale,2026-11-30,2026-12-07,50001,100000,,
 66d86a8b-53af-49e8-b99d-95da7b3bdbe6,pol:T000278,joint,Oracle Corporation Common Stock,ORCL,Stock,partial_sale,2026-11-30,2026-12-07,1001,15000,,
