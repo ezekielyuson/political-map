@@ -363,6 +363,7 @@ f60cfac8-0389-4a5e-8619-095312492adc,pol:H000601,trades,2025,2025-08-11,https://
 9115664,pol:M001157,trades,2025,2025-08-12,https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2025/9115664.pdf,0,0
 000e724b-fb9a-4922-9011-ca8925a047f3,pol:C001114,trades,2025,2025-08-13,https://efdsearch.senate.gov/search/view/ptr/000e724b-fb9a-4922-9011-ca8925a047f3/,1,3
 03e0a1db-2fe8-409f-ae3e-61ab61e14cae,pol:S001217,trades,2025,2025-08-13,https://efdsearch.senate.gov/search/view/ptr/03e0a1db-2fe8-409f-ae3e-61ab61e14cae/,1,13
+09694768-3b1e-4af0-8b46-8521c00cbd96,pol:B001277,trades,2025,2025-08-13,https://efdsearch.senate.gov/search/view/paper/09694768-3b1e-4af0-8b46-8521c00cbd96/,0,0
 1d6d6efd-3e8b-4702-b437-20dd08c9bce0,pol:S001217,trades,2025,2025-08-13,https://efdsearch.senate.gov/search/view/ptr/1d6d6efd-3e8b-4702-b437-20dd08c9bce0/,1,9
 20030307,pol:S001201,trades,2025,2025-08-13,https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2025/20030307.pdf,1,4
 20030735,pol:D000628,trades,2025,2025-08-13,https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2025/20030735.pdf,1,1
@@ -373,7 +374,6 @@ f60cfac8-0389-4a5e-8619-095312492adc,pol:H000601,trades,2025,2025-08-11,https://
 20030902,pol:S001189,trades,2025,2025-08-13,https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2025/20030902.pdf,1,17
 83d12cdb-288d-4937-91d3-31bbabbd3edb,pol:S001217,trades,2025,2025-08-13,https://efdsearch.senate.gov/search/view/ptr/83d12cdb-288d-4937-91d3-31bbabbd3edb/,1,1
 85199603-1615-424e-ba12-801a5d8dd0f4,pol:S001217,trades,2025,2025-08-13,https://efdsearch.senate.gov/search/view/ptr/85199603-1615-424e-ba12-801a5d8dd0f4/,1,5
-85d70f0a-406a-40e1-80bb-bd9fbdf4d360,pol:B001277,trades,2025,2025-08-13,https://efdsearch.senate.gov/search/view/paper/85d70f0a-406a-40e1-80bb-bd9fbdf4d360/,0,0
 f1058108-7055-4891-9a74-98eb4b670d65,pol:S001217,trades,2025,2025-08-13,https://efdsearch.senate.gov/search/view/ptr/f1058108-7055-4891-9a74-98eb4b670d65/,1,17
 20030901,pol:C001123,trades,2025,2025-08-14,https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2025/20030901.pdf,1,25
 20030909,pol:J000310,trades,2025,2025-08-14,https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2025/20030909.pdf,1,14
@@ -1541,7 +1541,7 @@ aa714890-8d13-43b1-b78a-ce17103a8e4d,pol:C001113,annual,2025,2026-08-12,https://
 9116295,pol:G000591,annual,2025,2026-08-13,https://disclosures-clerk.house.gov/public_disc/financial-pdfs/2025/9116295.pdf,0,0
 9116296,pol:H001086,annual,2025,2026-08-13,https://disclosures-clerk.house.gov/public_disc/financial-pdfs/2025/9116296.pdf,0,0
 9af964b6-5eba-41e6-87fb-d6651c5b90b0,pol:O000174,annual,2025,2026-08-13,https://efdsearch.senate.gov/search/view/annual/9af964b6-5eba-41e6-87fb-d6651c5b90b0/,1,21
-a5124b02-61d5-4ae4-8ba9-03c0a9de040e,pol:B001277,annual,2026,2026-08-13,https://efdsearch.senate.gov/search/view/paper/a5124b02-61d5-4ae4-8ba9-03c0a9de040e/,0,0
+bc06383c-f716-48bb-989d-e33fc229e528,pol:B001277,annual,2026,2026-08-13,https://efdsearch.senate.gov/search/view/paper/bc06383c-f716-48bb-989d-e33fc229e528/,0,0
 bfbd49d0-5e32-4f06-9044-a034f48efd18,pol:A000382,annual,2025,2026-08-13,https://efdsearch.senate.gov/search/view/annual/bfbd49d0-5e32-4f06-9044-a034f48efd18/,1,3
 cd708d06-e253-444b-aebd-9fd547156da9,pol:S001217,annual,2025,2026-08-13,https://efdsearch.senate.gov/search/view/annual/cd708d06-e253-444b-aebd-9fd547156da9/,1,302
 cf2a1a88-62f5-41ae-95ed-48a341687be7,pol:C001098,annual,2025,2026-08-13,https://efdsearch.senate.gov/search/view/annual/cf2a1a88-62f5-41ae-95ed-48a341687be7/,1,44
