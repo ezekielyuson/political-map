@@ -7447,23 +7447,6 @@ c7bb278f-2755-4b94-8d01-1fe5b5c6849f,pol:G000386,2025,joint,Wasatch Small Cap Gr
 10074410,pol:G000583,2025,joint,iShares Russell 1000 Growth ETF (IWF),Morgan Stanley - Select UMA Account # 1,IWF,EF,1001,15000,
 10074410,pol:G000583,2025,joint,iShares Russell 2000 ETF (IWM),Morgan Stanley - Select UMA Account # 1,IWM,EF,1001,15000,
 10074410,pol:G000583,2025,joint,iShares U.S. Technology ETF (IYW),Morgan Stanley - Portfolio Management,IYW,EF,100001,250000,
-10076526,pol:G000585,2025,dependent,529 Prepaid Tuition Plan,,,5P,15001,50000,
-10076526,pol:G000585,2025,self,AFSCME,,,DB,15001,50000,
-10076526,pol:G000585,2025,joint,Bank of America,,,BA,1001,15000,
-10076526,pol:G000585,2025,spouse,Bank of America,,,BA,50001,100000,
-10076526,pol:G000585,2025,self,Bank of America,,,BA,15001,50000,
-10076526,pol:G000585,2025,self,Bank of America,,,BA,1001,15000,
-10076526,pol:G000585,2025,self,Bank of America,,,BA,1001,15000,
-10076526,pol:G000585,2025,spouse,Bank of America,,,BA,50001,100000,
-10076526,pol:G000585,2025,spouse,Capital One,,,BA,50001,100000,
-10076526,pol:G000585,2025,spouse,Capital One,,,BA,50001,100000,
-10076526,pol:G000585,2025,self,Capital One,,,BA,15001,50000,
-10076526,pol:G000585,2025,spouse,Capital One (SP),,SP,BA,50001,100000,
-10076526,pol:G000585,2025,self,Empower Aggressive Profile Fund - Investor Class (MXAPX),,MXAPX,MF,50001,100000,
-10076526,pol:G000585,2025,spouse,Morningstar Lifetime Moderate,,,MF,1001,15000,
-10076526,pol:G000585,2025,spouse,Prudential Jennison Equity Opportunity,Prudential Jennison Roth IRA,,MF,1001,15000,
-10076526,pol:G000585,2025,spouse,Prudential Jennison Growth Fund,Prudential Jennison Roth IRA,,MF,1001,15000,
-10076526,pol:G000585,2025,spouse,Prudential Jennison Mid-Cap Growth,Prudential Jennison Roth IRA,,MF,1001,15000,
 10074910,pol:G000586,2025,self,Chicago Municipal Employees Fund,Municipal Employees Annuity and Benefit Fund of Chicago,,PE,,,Undetermined
 10074910,pol:G000586,2025,self,Chicago Municipal Employees Fund,Municipal Employees Annuity and Benefit Fund of Chicago,,PE,,,Undetermined
 10074910,pol:G000586,2025,self,State Of Illinois,State Employee's Retirement System,,PE,,,Undetermined
