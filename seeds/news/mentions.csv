@@ -1506,7 +1506,10 @@ published,outlet,politician_id,title,link
 2026-12-27,Washington Post,pol:exec:donald-trump,Trump’s reshaping of the judiciary is winding down. The impact will last.,https://www.washingtonpost.com/politics/2026/12/27/trumps-reshaping-judiciary-is-winding-down-impact-will-last/
 2026-12-27,Washington Post,pol:W000790,Warnock makes a case for a Southerner to run in 2028. Is it him?,https://www.washingtonpost.com/politics/2026/12/27/warnock-makes-case-southerner-run-2028-is-it-him/
 2026-12-28,CBS News,pol:exec:donald-trump,"Trump claims ""new and deadly threat"" led to U.S. strikes on Cuba",https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/
+2026-12-28,CBS News,pol:exec:donald-trump,"Democrats call Cuba strikes ""reckless"" as most Republicans approve",https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/
 2026-12-28,CBS News,pol:V000137,"Vance was not heavily involved in Cuba operation, sources say",https://www.cbsnews.com/news/vance-cuba-military-strikes-trump/
+2026-12-28,CBS News,pol:exec:donald-trump,12/28: CBS Evening News,https://www.cbsnews.com/video/122826-cbs-evening-news/
+2026-12-28,CBS News,pol:exec:donald-trump,"U.S. strikes on Cuba: Trump's justification, the military operation and Cuban reaction",https://www.cbsnews.com/video/us-strikes-cuba-trump-military-operation-cuban-reaction/
 2026-12-28,Fox News,pol:exec:donald-trump,"Cuba denies developing drone weapons to attack US, calls for emergency UN meeting",https://www.foxnews.com/politics/cuba-denies-developing-drone-weapons-attack-us-calls-emergency-un-meeting
 2026-12-28,Fox News,pol:exec:donald-trump,DSA's 3-word response to Cuba strike sparks online blowback as conservatives serve up important 'reminder',https://www.foxnews.com/politics/dsa-3-word-response-cuba-strike-sparks-online-blowback-conservatives-serve-important-reminder
 2026-12-28,Fox News,pol:exec:donald-trump,How a federal tech rulebook could bring clarity — and ignite a new oversight fight,https://www.foxnews.com/politics/federal-tech-rulebook-bring-clarity-ignite-new-oversight-fight
@@ -1538,6 +1541,7 @@ published,outlet,politician_id,title,link
 2026-12-28,NBC News,pol:D000631,"Trump’s strikes on Cuba are ‘literally unconstitutional,’ says House Democrat",https://www.nbcnews.com/meet-the-press/video/trump-s-strikes-on-cuba-are-literally-unconstitutional-says-house-democrat-275983941582
 2026-12-28,NBC News,pol:exec:donald-trump,"Trump’s strikes on Cuba are ‘literally unconstitutional,’ says House Democrat",https://www.nbcnews.com/meet-the-press/video/trump-s-strikes-on-cuba-are-literally-unconstitutional-says-house-democrat-275983941582
 2026-12-28,NBC News,pol:M000317,"U.S. strikes on Cuba provide ‘perfect opportunity’ for Cubans to ‘rise up,’ says House Republican",https://www.nbcnews.com/meet-the-press/video/u-s-strikes-on-cuba-provide-perfect-opportunity-for-cubans-to-rise-up-says-house-republican-275984965589
+2026-12-28,NBC News,pol:exec:donald-trump,Trump faces bipartisan backlash over Cuba strikes,https://www.nbcnews.com/nightly-news/video/trump-faces-bipartisan-backlash-over-cuba-strikes-275992133989
 2026-12-28,NBC News,pol:exec:donald-trump,Trump met with pushback after calling Taiwan part of China,https://www.nbcnews.com/world/asia/trump-calls-taiwan-part-china-ai-chips-export-controls-rcna616707
 2026-12-28,NPR,pol:exec:donald-trump,Trump made his case for Cuba strikes in press conference,https://www.npr.org/2026/12/28/nx-s1-6094076/trump-made-his-case-for-cuba-strikes-in-press-conference
 2026-12-28,New York Times,pol:V000137,"Donald Trump Jr. Says It Was ‘Hard to Campaign’ in 2026, Citing Iran War",https://www.nytimes.com/2026/12/27/us/politics/donald-trump-jr-iran-war.html
@@ -1581,6 +1585,15 @@ published,outlet,politician_id,title,link
 2026-12-28,Politico,pol:S000148,Rubio briefs Gang of 8,https://www.politico.com/live-updates/2026/12/28/congress/rubio-briefs-gang-of-8-01228813
 2026-12-28,Politico,pol:exec:donald-trump,Rubio briefs Gang of 8,https://www.politico.com/live-updates/2026/12/28/congress/rubio-briefs-gang-of-8-01228813
 2026-12-28,Politico,pol:exec:donald-trump,Rubio defends Cuba strikes,https://www.politico.com/live-updates/2026/12/28/congress/rubio-defends-us-strikes-in-cuba-01228399
+2026-12-28,Politico,pol:G000574,Potential 2028 Democrats seize on Trump’s Cuba strikes,https://www.politico.com/news/2026/12/28/2028-democrats-seize-trump-cuba-strikes-01228993
+2026-12-28,Politico,pol:K000377,Potential 2028 Democrats seize on Trump’s Cuba strikes,https://www.politico.com/news/2026/12/28/2028-democrats-seize-trump-cuba-strikes-01228993
+2026-12-28,Politico,pol:K000389,Potential 2028 Democrats seize on Trump’s Cuba strikes,https://www.politico.com/news/2026/12/28/2028-democrats-seize-trump-cuba-strikes-01228993
+2026-12-28,Politico,pol:O000174,Potential 2028 Democrats seize on Trump’s Cuba strikes,https://www.politico.com/news/2026/12/28/2028-democrats-seize-trump-cuba-strikes-01228993
+2026-12-28,Politico,pol:W000790,Potential 2028 Democrats seize on Trump’s Cuba strikes,https://www.politico.com/news/2026/12/28/2028-democrats-seize-trump-cuba-strikes-01228993
+2026-12-28,Politico,pol:exec:donald-trump,Potential 2028 Democrats seize on Trump’s Cuba strikes,https://www.politico.com/news/2026/12/28/2028-democrats-seize-trump-cuba-strikes-01228993
+2026-12-28,Politico,pol:os:a6a4f3ad-59c0-471c-8fd3-ea06a8e21a87,Potential 2028 Democrats seize on Trump’s Cuba strikes,https://www.politico.com/news/2026/12/28/2028-democrats-seize-trump-cuba-strikes-01228993
+2026-12-28,Politico,pol:os:c7dbc1b4-67fb-4bb2-b1c5-cc5ef9356a5a,Potential 2028 Democrats seize on Trump’s Cuba strikes,https://www.politico.com/news/2026/12/28/2028-democrats-seize-trump-cuba-strikes-01228993
+2026-12-28,Politico,pol:os:db3adc7a-d2f8-4e61-a017-bf5d3804ba33,Potential 2028 Democrats seize on Trump’s Cuba strikes,https://www.politico.com/news/2026/12/28/2028-democrats-seize-trump-cuba-strikes-01228993
 2026-12-28,Politico,pol:A000371,Democrats waver on playing debt-limit hardball,https://www.politico.com/news/2026/12/28/democrats-debt-limit-default-01227727
 2026-12-28,Politico,pol:B001296,Democrats waver on playing debt-limit hardball,https://www.politico.com/news/2026/12/28/democrats-debt-limit-default-01227727
 2026-12-28,Politico,pol:C001131,Democrats waver on playing debt-limit hardball,https://www.politico.com/news/2026/12/28/democrats-debt-limit-default-01227727
@@ -1590,6 +1603,13 @@ published,outlet,politician_id,title,link
 2026-12-28,Politico,pol:T000250,Democrats waver on playing debt-limit hardball,https://www.politico.com/news/2026/12/28/democrats-debt-limit-default-01227727
 2026-12-28,Politico,pol:W000817,Democrats waver on playing debt-limit hardball,https://www.politico.com/news/2026/12/28/democrats-debt-limit-default-01227727
 2026-12-28,Politico,pol:exec:donald-trump,Democrats waver on playing debt-limit hardball,https://www.politico.com/news/2026/12/28/democrats-debt-limit-default-01227727
+2026-12-28,Politico,pol:C001088,‘A very large wager’: Rubio places a political bet on Cuba,https://www.politico.com/news/2026/12/28/rubio-cuba-strikes-2028-presidential-race-01228963
+2026-12-28,Politico,pol:D000600,‘A very large wager’: Rubio places a political bet on Cuba,https://www.politico.com/news/2026/12/28/rubio-cuba-strikes-2028-presidential-race-01228963
+2026-12-28,Politico,pol:D000624,‘A very large wager’: Rubio places a political bet on Cuba,https://www.politico.com/news/2026/12/28/rubio-cuba-strikes-2028-presidential-race-01228963
+2026-12-28,Politico,pol:H001101,‘A very large wager’: Rubio places a political bet on Cuba,https://www.politico.com/news/2026/12/28/rubio-cuba-strikes-2028-presidential-race-01228963
+2026-12-28,Politico,pol:O000174,‘A very large wager’: Rubio places a political bet on Cuba,https://www.politico.com/news/2026/12/28/rubio-cuba-strikes-2028-presidential-race-01228963
+2026-12-28,Politico,pol:V000137,‘A very large wager’: Rubio places a political bet on Cuba,https://www.politico.com/news/2026/12/28/rubio-cuba-strikes-2028-presidential-race-01228963
+2026-12-28,Politico,pol:exec:donald-trump,‘A very large wager’: Rubio places a political bet on Cuba,https://www.politico.com/news/2026/12/28/rubio-cuba-strikes-2028-presidential-race-01228963
 2026-12-28,Politico,pol:exec:donald-trump,"He leads a beachfront New Jersey town of 3,000 people. Voters sent him to Congress.",https://www.politico.com/news/2026/12/28/zack-mullock-cape-may-new-jersey-01223961
 2026-12-28,Politico,pol:os:d0bf3dce-c5b7-4f9f-a4e2-9637582299ac,"He leads a beachfront New Jersey town of 3,000 people. Voters sent him to Congress.",https://www.politico.com/news/2026/12/28/zack-mullock-cape-may-new-jersey-01223961
 2026-12-28,The Hill,pol:exec:donald-trump,Mamdani says he discussed 'illegal' Cuba attack with UN chief,https://thehill.com/homenews/6304903-mamdani-condemns-trump-cuba-strike/
@@ -1606,6 +1626,7 @@ published,outlet,politician_id,title,link
 2026-12-28,The Hill,pol:exec:donald-trump,Republican warns Cuba could spur Democratic push to 'Defund the Military',https://thehill.com/homenews/house/6304752-republican-warns-democrats-defense-funding-cuba/
 2026-12-28,The Hill,pol:J000294,"Reversing Medicaid cuts is first priority, Jeffries says",https://thehill.com/homenews/house/6304881-jeffries-set-reverse-medicaid-cuts/
 2026-12-28,The Hill,pol:exec:donald-trump,"Reversing Medicaid cuts is first priority, Jeffries says",https://thehill.com/homenews/house/6304881-jeffries-set-reverse-medicaid-cuts/
+2026-12-28,The Hill,pol:S001215,"Haley Stevens calls on Cuba to ‘disarm and stand down,' takes aim at socialism in America",https://thehill.com/homenews/house/6305141-stevens-demands-cuba-disarm/
 2026-12-28,The Hill,pol:S000033,"Sanders calls for immediate AI regulation, stresses ‘urgency of the moment’",https://thehill.com/homenews/senate/6303393-bernie-sanders-immediate-ai-regulation/
 2026-12-28,The Hill,pol:L000577,"Mike Lee questions Cuba strikes, lack of congressional authorization",https://thehill.com/homenews/senate/6303809-lee-mace-criticize-unauthorized-attacks/
 2026-12-28,The Hill,pol:S000148,Schumer warns Trump: Presidency not a license to wage war,https://thehill.com/homenews/senate/6303999-schumer-warns-trump-cuba-strikes/
@@ -1620,13 +1641,22 @@ published,outlet,politician_id,title,link
 2026-12-28,The Hill,pol:exec:donald-trump,"Cruz, Cotton come out in support of Trump's Cuba strikes",https://thehill.com/homenews/senate/6304937-cruz-cotton-support-trump-cuba-strikes/
 2026-12-28,The Hill,pol:S000148,"Schumer calls for Rubio, Hegseth to testify under oath over Cuba strikes",https://thehill.com/homenews/senate/6304951-schumer-demands-rubio-hegseth-testimony/
 2026-12-28,The Hill,pol:exec:donald-trump,"Schumer calls for Rubio, Hegseth to testify under oath over Cuba strikes",https://thehill.com/homenews/senate/6304951-schumer-demands-rubio-hegseth-testimony/
+2026-12-28,The Hill,pol:exec:donald-trump,"Trump's surprise strike on Cuba, what to know",https://thehill.com/newsletters/defense-national-security/6305071-trumps-surprise-strike-cuba-what-to-know/
+2026-12-28,The Hill,pol:exec:donald-trump,Judge deals blow to Medicaid work requirements,https://thehill.com/newsletters/healthcare/6305117-judge-blocks-medicaid-work-rules/
 2026-12-28,The Hill,pol:exec:donald-trump,Trump withholds signature on chip bills,https://thehill.com/newsletters/technology/6305060-trump-withholds-signature-on-chip-bills/
+2026-12-28,The Hill,pol:exec:donald-trump,Experts divided on Trump claims about Cuban drones,https://thehill.com/policy/defense/6305152-trump-claims-cuban-drones-threaten-us/
 2026-12-28,Washington Post,pol:exec:donald-trump,Democrats press Lutnick on TikTok money shifted to Trump projects,https://www.washingtonpost.com/politics/2026/12/28/democrats-press-answers-how-tiktok-money-was-shifted/
 2026-12-28,Washington Post,pol:exec:donald-trump,Emboldened congressional Democrats are eager to reshape the Supreme Court,https://www.washingtonpost.com/politics/2026/12/28/emboldened-congressional-democrats-are-eager-reshape-supreme-court/
 2026-12-28,Washington Post,pol:R000606,Jamie Raskin’s being asked about 2028. But he’s got big plans for 2027.,https://www.washingtonpost.com/politics/2026/12/28/jamie-raskins-being-asked-about-2028-hes-got-big-plans-2027/
 2026-12-28,Washington Post,pol:J000294,"Reversing Medicaid cuts will be House Democrats’ first priority, Jeffries says",https://www.washingtonpost.com/politics/2026/12/28/reversing-medicaid-cuts-will-be-house-democrats-first-priority-jeffries-says/
 2026-12-28,Washington Post,pol:exec:donald-trump,Trump administration asks Supreme Court to allow overhaul of homeless policy,https://www.washingtonpost.com/politics/2026/12/28/trump-administration-asks-supreme-court-allow-overhaul-homeless-policy/
 2026-12-28,Washington Post,pol:exec:donald-trump,"Trump pushes to paint Eisenhower building despite risks, unresolved questions",https://www.washingtonpost.com/politics/2026/12/28/trump-pushes-paint-eisenhower-building-despite-risks-unresolved-issues/
+2026-12-28,Washington Post,pol:exec:donald-trump,"Trump warns Cuba he’s ‘not finished,’ warns against retaliation",https://www.washingtonpost.com/politics/2026/12/28/trump-tells-cuba-hes-not-finished-havana-warns-against-war/
 2026-12-28,Washington Post,pol:V000137,Trump’s strike on Cuba may carry political risk and another dilemma for JD Vance,https://www.washingtonpost.com/politics/2026/12/28/trump-vance-cuba-strike-carries-political-risk/
 2026-12-28,Washington Post,pol:exec:donald-trump,Trump’s strike on Cuba may carry political risk and another dilemma for JD Vance,https://www.washingtonpost.com/politics/2026/12/28/trump-vance-cuba-strike-carries-political-risk/
 2026-12-28,Washington Post,pol:exec:donald-trump,Taiwan admonishes Trump for reference to island as part of China,https://www.washingtonpost.com/world/2026/12/28/taiwan-rebukes-trump-over-remarks-suggesting-island-is-part-china/
+2026-12-29,New York Times,pol:exec:donald-trump,"Tactical Necessity or Strategic Ploy, Cuba Strike Serves Trump’s Hemispheric Vision",https://www.nytimes.com/2026/12/28/us/politics/cuba-strike-donroe-doctrine.html
+2026-12-29,New York Times,pol:exec:donald-trump,"In Striking Cuba, Trump Defies Post-Midterm Politics",https://www.nytimes.com/2026/12/28/us/politics/trump-cuba-lame-duck.html
+2026-12-29,The Hill,pol:T000490,"Greene says Trump has 'blown it' for future of GOP, calls him 'complete narcissist'",https://thehill.com/homenews/administration/6305256-marjorie-taylor-greene-donald-trump-cuba-2028/
+2026-12-29,The Hill,pol:exec:donald-trump,"Greene says Trump has 'blown it' for future of GOP, calls him 'complete narcissist'",https://thehill.com/homenews/administration/6305256-marjorie-taylor-greene-donald-trump-cuba-2028/
+2026-12-29,The Hill,pol:C001088,Coons calls on Rubio to publicly testify before Senate Foreign Relations Committee,https://thehill.com/homenews/senate/6305235-chris-coons-marco-rubio-publicly-testify/
